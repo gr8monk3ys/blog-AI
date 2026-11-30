@@ -61,7 +61,7 @@ class LLMSettings(BaseSettings):
         description="OpenAI model to use",
     )
     anthropic_model: str = Field(
-        default="claude-sonnet-4-20250514",
+        default="claude-sonnet-5-5",
         description="Anthropic model to use",
     )
     gemini_model: str = Field(

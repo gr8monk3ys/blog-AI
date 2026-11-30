@@ -135,7 +135,8 @@ dropped: the web app has no Stripe.js and never read it.
 |----------|------|---------|---------|
 | `ALLOWED_ORIGINS` | required | API | Comma-separated CORS origins; production: https://blog-ai.lscaturchio.xyz. |
 | `ANTHROPIC_API_KEY` | optional | API | Claude provider. Configured in production. |
-| `ANTHROPIC_MODEL` | optional | API | Default Anthropic model. |
+| `ANTHROPIC_MODEL` | optional | API | Claude model. Defaults to `claude-sonnet-5-5`. |
+| `ANTHROPIC_EFFORT` | optional | API | How much Claude thinks: `low` (default), `medium` or `high`. Empty sends none, for older models. |
 | `API_BASE_URL` | optional | API | Legacy alias of PUBLIC_API_URL read by the extension route. |
 | `API_KEY_STORAGE_PATH` | optional | API | JSON file of issued API keys (scripts/create_api_key.py), used only without DATABASE_URL. Ephemeral on Vercel. |
 | `APP_BASE_URL` | optional | API | Public web origin used for SSO redirects and emails. |

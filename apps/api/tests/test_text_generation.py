@@ -51,7 +51,7 @@ def openai_provider():
 @pytest.fixture
 def anthropic_provider():
     """Create an Anthropic provider for testing."""
-    config = AnthropicConfig(api_key="test-key", model="claude-3-opus-20240229")
+    config = AnthropicConfig(api_key="test-key", model="claude-sonnet-5-5")
     return LLMProvider(type="anthropic", config=config)
 
 
@@ -101,7 +101,11 @@ def mock_anthropic_client():
 
         mock_client = MagicMock()
         mock_response = MagicMock()
-        mock_response.content = [MagicMock(text="Generated Anthropic content")]
+        mock_response.stop_reason = "end_turn"
+        mock_response.content = [
+            MagicMock(type="thinking", text=None),
+            MagicMock(type="text", text="Generated Anthropic content"),
+        ]
         mock_client.messages.create.return_value = mock_response
         mock_module.Anthropic.return_value = mock_client
         yield mock_module
@@ -269,7 +273,7 @@ class TestGenerateWithAnthropic:
 
     def test_successful_generation(self, mock_anthropic_client):
         """Test successful text generation with Anthropic."""
-        config = AnthropicConfig(api_key="test-key", model="claude-3-opus-20240229")
+        config = AnthropicConfig(api_key="test-key", model="claude-sonnet-5-5")
         options = GenerationOptions()
 
         result = generate_with_anthropic("Test prompt", config, options)
@@ -278,7 +282,7 @@ class TestGenerateWithAnthropic:
 
     def test_empty_response_raises_error(self, mock_anthropic_client):
         """Test that empty response raises TextGenerationError."""
-        config = AnthropicConfig(api_key="test-key", model="claude-3-opus-20240229")
+        config = AnthropicConfig(api_key="test-key", model="claude-sonnet-5-5")
         options = GenerationOptions()
 
         mock_client = mock_anthropic_client.Anthropic.return_value
@@ -289,9 +293,52 @@ class TestGenerateWithAnthropic:
 
         assert "empty" in str(exc_info.value).lower()
 
+    def test_request_sends_no_sampling_settings(self, mock_anthropic_client, monkeypatch):
+        """Current Claude models reject temperature/top_p, so none are sent."""
+        monkeypatch.delenv("ANTHROPIC_EFFORT", raising=False)
+        config = AnthropicConfig(api_key="test-key", model="claude-sonnet-5-5")
+
+        generate_with_anthropic("Test prompt", config, GenerationOptions(temperature=0.2))
+
+        kwargs = mock_anthropic_client.Anthropic.return_value.messages.create.call_args.kwargs
+        assert "temperature" not in kwargs
+        assert "top_p" not in kwargs
+        assert kwargs["model"] == "claude-sonnet-5-5"
+        assert kwargs["extra_body"] == {"output_config": {"effort": "low"}}
+
+    def test_empty_effort_sends_no_effort(self, mock_anthropic_client, monkeypatch):
+        """ANTHROPIC_EFFORT set to empty leaves the effort level out."""
+        monkeypatch.setenv("ANTHROPIC_EFFORT", "")
+        config = AnthropicConfig(api_key="test-key", model="claude-haiku-4-5")
+
+        generate_with_anthropic("Test prompt", config, GenerationOptions())
+
+        kwargs = mock_anthropic_client.Anthropic.return_value.messages.create.call_args.kwargs
+        assert "extra_body" not in kwargs
+
+    def test_refusal_raises_error(self, mock_anthropic_client):
+        """A refusal is reported, not returned as text."""
+        config = AnthropicConfig(api_key="test-key", model="claude-sonnet-5-5")
+        response = mock_anthropic_client.Anthropic.return_value.messages.create.return_value
+        response.stop_reason = "refusal"
+
+        with pytest.raises(TextGenerationError) as exc_info:
+            generate_with_anthropic("Test prompt", config, GenerationOptions())
+
+        assert "declined" in str(exc_info.value).lower()
+
+    def test_default_model_is_current(self, monkeypatch):
+        """Without ANTHROPIC_MODEL the provider uses a current Claude model."""
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+        monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+
+        provider = create_provider_from_env("anthropic")
+
+        assert provider.config.model == "claude-sonnet-5-5"
+
     def test_authentication_error(self, mock_anthropic_client):
         """Test handling of authentication errors."""
-        config = AnthropicConfig(api_key="invalid-key", model="claude-3-opus-20240229")
+        config = AnthropicConfig(api_key="invalid-key", model="claude-sonnet-5-5")
         options = GenerationOptions()
 
         mock_client = mock_anthropic_client.Anthropic.return_value
