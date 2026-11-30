@@ -20,7 +20,11 @@ from ..types.providers import (
     OpenAIConfig,
     ProviderType,
 )
-from .core import TextGenerationError, create_provider_from_env
+from .core import (
+    TextGenerationError,
+    anthropic_request_params,
+    create_provider_from_env,
+)
 from .rate_limiter import OperationType, RateLimitExceededError, get_rate_limiter
 
 logger = logging.getLogger(__name__)
@@ -278,10 +282,7 @@ async def _stream_anthropic(
 
     try:
         async with client.messages.stream(
-            model=config.model,
-            max_tokens=options.max_tokens,
-            temperature=options.temperature,
-            messages=[{"role": "user", "content": prompt}],
+            **anthropic_request_params(config.model, prompt, options.max_tokens)
         ) as stream:
             async for text in stream.text_stream:
                 accumulated_content += text

@@ -29,7 +29,7 @@ class AnthropicConfig(ProviderConfig):
 
     model: str
 
-    def __init__(self, api_key: str, model: str = "claude-3-opus-20240229"):
+    def __init__(self, api_key: str, model: str = "claude-sonnet-5-5"):
         super().__init__(api_key)
         self.model = model
 

@@ -279,6 +279,49 @@ def _generate_text_internal(
 # Default timeout for LLM API calls (in seconds)
 LLM_API_TIMEOUT = int(os.environ.get("LLM_API_TIMEOUT", "60"))
 
+# Claude model used when ANTHROPIC_MODEL is not set.
+DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5"
+
+
+def anthropic_request_params(model: str, prompt: str, max_tokens: int) -> dict:
+    """Build the body of a Claude Messages request.
+
+    Current Claude models reject sampling settings such as temperature and
+    top_p, so none are sent. ANTHROPIC_EFFORT (default "low", which suits
+    writing) sets how much the model thinks; set it to an empty string for
+    an older model that doesn't accept an effort level.
+    """
+    params: dict = {
+        "model": model,
+        "max_tokens": max_tokens,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    effort = os.environ.get("ANTHROPIC_EFFORT", "low").strip()
+    if effort:
+        # Sent as extra_body so it works whatever SDK version is installed.
+        params["extra_body"] = {"output_config": {"effort": effort}}
+    return params
+
+
+def extract_anthropic_text(response) -> str:
+    """Return the text of a Claude response.
+
+    Current models can put thinking blocks before the text, so text blocks
+    are read by type rather than by position.
+    """
+    if getattr(response, "stop_reason", None) == "refusal":
+        raise TextGenerationError("Claude declined this request")
+    if not response.content:
+        raise TextGenerationError("Anthropic returned empty response (no content)")
+    text = "".join(
+        block.text
+        for block in response.content
+        if getattr(block, "type", None) == "text" and getattr(block, "text", None)
+    )
+    if not text:
+        raise TextGenerationError("Anthropic returned empty text content")
+    return text
+
 _openai_clients: Dict[Tuple[str, int], "openai.OpenAI"] = {}
 _anthropic_clients: Dict[Tuple[str, int], "anthropic.Anthropic"] = {}
 
@@ -433,19 +476,11 @@ def generate_with_anthropic(
         client = _get_anthropic_client(config.api_key, LLM_API_TIMEOUT)
 
         response = client.messages.create(
-            model=config.model,
-            max_tokens=options.max_tokens,
-            temperature=options.temperature,
-            messages=[{"role": "user", "content": prompt}],
+            **anthropic_request_params(config.model, prompt, options.max_tokens)
         )
-
-        # Validate response structure before accessing
-        if not response.content:
-            raise TextGenerationError("Anthropic returned empty response (no content)")
-        if not hasattr(response.content[0], "text") or not response.content[0].text:
-            raise TextGenerationError("Anthropic returned empty text content")
-
-        return response.content[0].text
+        return extract_anthropic_text(response)
+    except TextGenerationError:
+        raise
     except TimeoutException as e:
         raise TextGenerationError(f"Anthropic request timed out after {LLM_API_TIMEOUT}s: {e}") from e
     except Exception as e:
@@ -568,7 +603,7 @@ def create_provider_from_env(provider_type: ProviderType) -> LLMProvider:
         if not api_key:
             raise TextGenerationError("ANTHROPIC_API_KEY environment variable not set")
 
-        model = os.environ.get("ANTHROPIC_MODEL", "claude-3-opus-20240229")
+        model = os.environ.get("ANTHROPIC_MODEL") or DEFAULT_ANTHROPIC_MODEL
         config = AnthropicConfig(api_key=api_key, model=model)
         return LLMProvider(type=provider_type, config=config)
 
