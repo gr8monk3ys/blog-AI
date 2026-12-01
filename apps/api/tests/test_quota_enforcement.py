@@ -892,9 +892,8 @@ class TestUsageStatsModel:
         """Test UsageStats default values."""
         usage_types = get_usage_types()
 
-        now = datetime.utcnow()
-        period_start = now.replace(day=1)
-        period_end = period_start.replace(month=period_start.month + 1)
+        period_start = datetime(2026, 12, 1)
+        period_end = datetime(2027, 1, 1)
 
         stats = usage_types.UsageStats(
             user_id="test-user",
@@ -917,9 +916,8 @@ class TestUsageStatsModel:
         """Test UsageStats with quota exceeded."""
         usage_types = get_usage_types()
 
-        now = datetime.utcnow()
-        period_start = now.replace(day=1)
-        period_end = period_start.replace(month=period_start.month + 1)
+        period_start = datetime(2026, 12, 1)
+        period_end = datetime(2027, 1, 1)
 
         stats = usage_types.UsageStats(
             user_id="test-user",
