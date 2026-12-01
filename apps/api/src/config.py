@@ -26,7 +26,6 @@ from typing import List, Literal, Optional, Set
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 # =============================================================================
 # LLM Provider Settings
 # =============================================================================
@@ -110,11 +109,13 @@ class LLMSettings(BaseSettings):
     @property
     def available_providers(self) -> List[str]:
         """Get list of configured provider names."""
+        # Order matters: the first entry is the default provider. Claude
+        # (Anthropic) comes first so it is the default whenever it is configured.
         providers = []
-        if self.openai_api_key:
-            providers.append("openai")
         if self.anthropic_api_key:
             providers.append("anthropic")
+        if self.openai_api_key:
+            providers.append("openai")
         if self.gemini_api_key:
             providers.append("gemini")
         return providers
@@ -894,3 +895,50 @@ def reload_settings() -> Settings:
     """
     get_settings.cache_clear()
     return get_settings()
+
+
+# =============================================================================
+# Capability helpers
+# =============================================================================
+
+# Fallback used only when no LLM provider key is configured at all. Requests
+# will still fail with a clear "provider not configured" error in that case.
+FALLBACK_LLM_PROVIDER = "anthropic"
+
+_EMBEDDING_KEY_VARS = ("OPENAI_API_KEY", "VOYAGE_API_KEY", "COHERE_API_KEY")
+
+
+def get_default_llm_provider() -> str:
+    """Return the provider to use when a request does not name one.
+
+    This is the first configured provider (Claude when ANTHROPIC_API_KEY is
+    set), falling back to Anthropic when nothing is configured.
+    """
+    return get_settings().llm.default_provider or FALLBACK_LLM_PROVIDER
+
+
+def is_image_generation_available() -> bool:
+    """Image generation needs an OpenAI (DALL-E) or Stability AI key."""
+    return bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("STABILITY_API_KEY"))
+
+
+def image_provider_key_var(provider: str) -> str:
+    """Name of the environment variable an image provider needs."""
+    return "STABILITY_API_KEY" if provider == "stability" else "OPENAI_API_KEY"
+
+
+def is_image_provider_configured(provider: str) -> bool:
+    """Whether the given image provider ("openai" or "stability") has a key."""
+    return bool(os.environ.get(image_provider_key_var(provider)))
+
+
+def is_knowledge_base_available() -> bool:
+    """The knowledge base needs to be enabled and have an embeddings key.
+
+    Claude has no embeddings API, so a Claude-only deployment keeps the
+    knowledge base off until an OpenAI, Voyage or Cohere key is added.
+    """
+    if not get_settings().knowledge_base.is_enabled:
+        return False
+    return any(os.environ.get(var) for var in _EMBEDDING_KEY_VARS)
+

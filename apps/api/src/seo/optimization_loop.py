@@ -6,8 +6,13 @@ import logging
 from typing import Optional
 
 from src.seo.content_optimizer import optimize_content
-from src.text_generation.core import GenerationOptions, create_provider_from_env, generate_text
-from src.types.content import Section, SubTopic as SubTopicModel
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
+from src.types.content import Section
+from src.types.content import SubTopic as SubTopicModel
 from src.types.seo import (
     ContentScore,
     OptimizationSuggestion,
@@ -127,7 +132,7 @@ def optimize_until_threshold(
     keyword: str,
     serp_analysis: Optional[SERPAnalysis] = None,
     thresholds: Optional[SEOThresholds] = None,
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
     options: Optional[GenerationOptions] = None,
 ) -> SEOOptimizationResult:
     """

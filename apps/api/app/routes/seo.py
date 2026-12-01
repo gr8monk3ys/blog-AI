@@ -13,6 +13,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from src.config import get_default_llm_provider
 from src.seo.content_optimizer import (
     ContentOptimizerError,
     generate_content_brief,
@@ -199,7 +200,7 @@ def _resolve_provider(provider_type: Optional[str]):
     Raises:
         HTTPException: If the provider cannot be created.
     """
-    effective_type: ProviderType = provider_type or "openai"
+    effective_type: ProviderType = provider_type or get_default_llm_provider()
     if effective_type not in ("openai", "anthropic", "gemini"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

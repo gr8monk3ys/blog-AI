@@ -14,7 +14,7 @@ from typing import Dict, List, Optional
 from fastapi import HTTPException, status
 
 from app.models.requests import ALLOWED_PROVIDERS
-from src.config import get_settings
+from src.config import get_default_llm_provider, get_settings
 from src.types.batch import ProviderStrategy
 
 # Provider rotation state for round-robin (in-memory; rotation is stateless
@@ -23,8 +23,7 @@ _provider_index: Dict[str, int] = {}
 
 
 def _default_provider() -> str:
-    v = get_settings().llm.default_provider
-    return v or "openai"
+    return get_default_llm_provider()
 
 
 def _normalize_provider(provider: Optional[str], *, default: str) -> str:

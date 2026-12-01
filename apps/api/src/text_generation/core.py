@@ -576,7 +576,7 @@ def generate_with_gemini(
         raise TextGenerationError(f"Gemini API error: {e}") from e
 
 
-def create_provider_from_env(provider_type: ProviderType) -> LLMProvider:
+def create_provider_from_env(provider_type: Optional[ProviderType] = None) -> LLMProvider:
     """
     Create a provider from environment variables.
 
@@ -589,6 +589,12 @@ def create_provider_from_env(provider_type: ProviderType) -> LLMProvider:
     Raises:
         TextGenerationError: If an error occurs during provider creation.
     """
+    if not provider_type:
+        # Imported lazily: src.config is heavy and core is imported widely.
+        from src.config import get_default_llm_provider
+
+        provider_type = get_default_llm_provider()
+
     if provider_type == "openai":
         api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:

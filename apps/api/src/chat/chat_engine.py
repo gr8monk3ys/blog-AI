@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+from src.config import get_default_llm_provider
+
 from ..text_generation.core import (
     GenerationOptions,
     LLMProvider,
@@ -137,11 +139,11 @@ class ChatEngine:
     def __init__(
         self,
         provider: Optional[LLMProvider] = None,
-        provider_type: ProviderType = "openai",
+        provider_type: Optional[ProviderType] = None,
         options: Optional[GenerationOptions] = None,
     ):
         self._provider = provider
-        self._provider_type = provider_type
+        self._provider_type = provider_type or get_default_llm_provider()
         self._options = options or GenerationOptions(
             temperature=0.7,
             max_tokens=4000,
