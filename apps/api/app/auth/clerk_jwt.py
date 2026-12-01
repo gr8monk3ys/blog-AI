@@ -8,8 +8,10 @@ Clerk JWKS.
 Configuration:
 - CLERK_JWKS_URL (required): JWKS URL for your Clerk instance.
   Example: https://<your-frontend-api>.clerk.accounts.dev/.well-known/jwks.json
-- CLERK_JWT_ISSUER (recommended): expected `iss` claim.
+- CLERK_JWT_ISSUER (required): expected `iss` claim. Without it, bearer auth is off.
 - CLERK_JWT_AUDIENCE (optional): expected `aud` claim (many Clerk tokens omit aud).
+- CLERK_AUTHORIZED_PARTIES (optional): comma-separated frontend origins; when set,
+  the token's `azp` claim must be one of them.
 """
 
 from __future__ import annotations
@@ -41,8 +43,13 @@ def get_clerk_jwt_audience() -> Optional[str]:
     return raw
 
 
+def get_clerk_authorized_parties() -> frozenset[str]:
+    raw = os.environ.get("CLERK_AUTHORIZED_PARTIES", "")
+    return frozenset(p.strip().rstrip("/") for p in raw.split(",") if p.strip())
+
+
 def is_clerk_jwt_configured() -> bool:
-    return bool(os.environ.get("CLERK_JWKS_URL"))
+    return bool(os.environ.get("CLERK_JWKS_URL", "").strip() and get_clerk_jwt_issuer())
 
 
 _jwks_cache: dict[str, tuple[PyJWKClient, float]] = {}
@@ -72,26 +79,31 @@ def verify_clerk_session_token(token: str) -> Dict[str, Any]:
     """
     jwks_url = get_clerk_jwks_url()
     issuer = get_clerk_jwt_issuer()
+    if issuer is None:
+        raise ValueError("CLERK_JWT_ISSUER is not configured (required for Clerk JWT auth)")
     audience = get_clerk_jwt_audience()
 
     jwks_client = _get_jwks_client(jwks_url)
     signing_key = jwks_client.get_signing_key_from_jwt(token)
 
-    options = {
+    options: Dict[str, Any] = {
+        "require": ["exp", "iat", "sub", "iss"],
+        "verify_iss": True,
         "verify_aud": audience is not None,
-        "verify_iss": issuer is not None,
     }
-
-    kwargs: Dict[str, Any] = {"options": options}
-    if issuer is not None:
-        kwargs["issuer"] = issuer
+    kwargs: Dict[str, Any] = {"options": options, "issuer": issuer}
     if audience is not None:
         kwargs["audience"] = audience
 
-    return jwt.decode(
+    claims = jwt.decode(
         token,
         signing_key.key,
         algorithms=["RS256"],
         **kwargs,
     )
+
+    parties = get_clerk_authorized_parties()
+    if parties and str(claims.get("azp", "")).rstrip("/") not in parties:
+        raise jwt.InvalidTokenError("azp is not an authorized party")
+    return claims
 

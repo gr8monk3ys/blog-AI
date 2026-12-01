@@ -17,6 +17,7 @@ import asyncio
 import ipaddress
 import json
 import os
+import time
 import socket
 import sys
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -436,6 +437,7 @@ class TestJWTAlgorithmPinning:
 
         with patch.dict(os.environ, {
             'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
         }):
             with patch('app.auth.clerk_jwt._get_jwks_client', return_value=mock_jwks_client):
                 with patch('app.auth.clerk_jwt.jwt.decode', return_value={'sub': 'user_123'}) as mock_decode:
@@ -469,6 +471,7 @@ class TestJWTAlgorithmPinning:
 
         with patch.dict(os.environ, {
             'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
         }):
             with patch('app.auth.clerk_jwt._get_jwks_client', return_value=mock_jwks_client):
                 with patch('app.auth.clerk_jwt.jwt.decode', return_value={'sub': 'user_456'}) as mock_decode:
@@ -501,6 +504,7 @@ class TestJWTAlgorithmPinning:
 
         with patch.dict(os.environ, {
             'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
         }):
             with patch('app.auth.clerk_jwt._get_jwks_client', return_value=mock_jwks_client):
                 with patch('app.auth.clerk_jwt.jwt.decode', return_value=expected_claims):
@@ -508,6 +512,77 @@ class TestJWTAlgorithmPinning:
 
         assert result == expected_claims
         assert result['sub'] == 'user_789'
+
+    def _signed(self, claims):
+        """Sign real RS256 tokens so jwt.decode's own checks run."""
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        import jwt as pyjwt
+
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        client = MagicMock()
+        client.get_signing_key_from_jwt.return_value = MagicMock(key=key.public_key())
+        return pyjwt.encode(claims, key, algorithm="RS256"), client
+
+    def _verify(self, claims, env):
+        from app.auth.clerk_jwt import verify_clerk_session_token
+
+        token, client = self._signed(claims)
+        base = {
+            'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
+            'CLERK_AUTHORIZED_PARTIES': '',
+            'CLERK_JWT_AUDIENCE': '',
+        }
+        with patch.dict(os.environ, {**base, **env}):
+            with patch('app.auth.clerk_jwt._get_jwks_client', return_value=client):
+                return verify_clerk_session_token(token)
+
+    def _claims(self, **over):
+        now = int(time.time())
+        c = {'sub': 'user_1', 'iss': 'https://clerk.example.com', 'iat': now, 'exp': now + 60,
+             'azp': 'https://blog-ai.vivancedata.com'}
+        c.update(over)
+        return {k: v for k, v in c.items() if v is not None}
+
+    def test_valid_token_passes(self):
+        assert self._verify(self._claims(), {})['sub'] == 'user_1'
+
+    def test_missing_issuer_config_fails_closed(self):
+        from app.auth.clerk_jwt import is_clerk_jwt_configured
+
+        with pytest.raises(ValueError, match='CLERK_JWT_ISSUER'):
+            self._verify(self._claims(), {'CLERK_JWT_ISSUER': ''})
+        with patch.dict(os.environ, {'CLERK_JWKS_URL': 'https://x/jwks', 'CLERK_JWT_ISSUER': ''}):
+            assert not is_clerk_jwt_configured()
+
+    def test_wrong_issuer_rejected(self):
+        import jwt as pyjwt
+
+        with pytest.raises(pyjwt.InvalidIssuerError):
+            self._verify(self._claims(iss='https://evil.example.com'), {})
+
+    @pytest.mark.parametrize('claim', ['exp', 'iat', 'sub', 'iss'])
+    def test_required_claims_enforced(self, claim):
+        import jwt as pyjwt
+
+        with pytest.raises(pyjwt.MissingRequiredClaimError):
+            self._verify(self._claims(**{claim: None}), {})
+
+    def test_expired_token_rejected(self):
+        import jwt as pyjwt
+
+        with pytest.raises(pyjwt.ExpiredSignatureError):
+            self._verify(self._claims(exp=int(time.time()) - 120), {})
+
+    def test_azp_enforced_when_parties_configured(self):
+        import jwt as pyjwt
+
+        env = {'CLERK_AUTHORIZED_PARTIES': 'https://blog-ai.vivancedata.com, https://localhost:3000'}
+        assert self._verify(self._claims(), env)['sub'] == 'user_1'
+        with pytest.raises(pyjwt.InvalidTokenError, match='azp'):
+            self._verify(self._claims(azp='https://evil.example.com'), env)
+        with pytest.raises(pyjwt.InvalidTokenError, match='azp'):
+            self._verify(self._claims(azp=None), env)
 
     def test_missing_jwks_url_raises_value_error(self):
         """If CLERK_JWKS_URL is not configured, a ValueError must be raised."""
