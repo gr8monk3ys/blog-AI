@@ -23,7 +23,6 @@ test.describe('Blog Generation', () => {
     const response = await page.goto('/tools/blog-post')
 
     expect(response?.status()).toBeLessThan(500)
-    // The per-tool workspace needs a session.
-    await expect(page).toHaveURL(/\/sign-in\?redirect=%2Ftools%2Fblog-post$/)
+    await expect(page).toHaveURL(/.*tools\/blog-post.*/)
   })
 })

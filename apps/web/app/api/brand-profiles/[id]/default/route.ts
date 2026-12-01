@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSqlOrNull } from '../../../../../lib/db'
-import { requireUserId } from '../../../../../lib/auth-session'
+import { requireClerkUserId } from '../../../../../lib/clerk-auth'
 import { databaseUnavailableResponse } from '../../../../../lib/api-route-errors'
 
 interface RouteContext {
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     let userId: string
     try {
-      userId = await requireUserId()
+      userId = await requireClerkUserId()
     } catch {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },

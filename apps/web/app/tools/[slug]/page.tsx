@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { getUserIdOrNull } from '../../../lib/auth-session'
+import { getClerkUserIdOrNull } from '../../../lib/clerk-auth'
 import ToolPageClient from './ToolPageClient'
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ToolPage() {
-  const userId = await getUserIdOrNull()
+  const userId = await getClerkUserIdOrNull()
   if (!userId) {
     redirect('/sign-in')
   }

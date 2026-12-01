@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getUserIdOrNull } from '../../lib/auth-session'
+import { getClerkUserIdOrNull } from '../../lib/clerk-auth'
 import OnboardingPageClient from './OnboardingPageClient'
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default async function OnboardingPage() {
-  const userId = await getUserIdOrNull()
+  const userId = await getClerkUserIdOrNull()
   if (!userId) {
     redirect('/sign-in')
   }

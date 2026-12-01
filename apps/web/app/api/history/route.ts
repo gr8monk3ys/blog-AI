@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { requireUserId } from '../../../lib/auth-session'
+import { requireClerkUserId } from '../../../lib/clerk-auth'
 import { getSqlOrNull } from '../../../lib/db'
 
 type GeneratedContentRow = {
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const userId = await requireUserId()
+    const userId = await requireClerkUserId()
 
     const { searchParams } = new URL(request.url)
     const favoritesOnly = searchParams.get('favorites_only') === 'true'
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 503 })
     }
 
-    const userId = await requireUserId()
+    const userId = await requireClerkUserId()
 
     if (
       !body?.tool_id ||
