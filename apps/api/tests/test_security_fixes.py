@@ -515,8 +515,8 @@ class TestJWTAlgorithmPinning:
 
     def _signed(self, claims):
         """Sign real RS256 tokens so jwt.decode's own checks run."""
-        from cryptography.hazmat.primitives.asymmetric import rsa
         import jwt as pyjwt
+        from cryptography.hazmat.primitives.asymmetric import rsa
 
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         client = MagicMock()
@@ -533,9 +533,9 @@ class TestJWTAlgorithmPinning:
             'CLERK_AUTHORIZED_PARTIES': '',
             'CLERK_JWT_AUDIENCE': '',
         }
-        with patch.dict(os.environ, {**base, **env}):
-            with patch('app.auth.clerk_jwt._get_jwks_client', return_value=client):
-                return verify_clerk_session_token(token)
+        with patch.dict(os.environ, {**base, **env}), \
+                patch('app.auth.clerk_jwt._get_jwks_client', return_value=client):
+            return verify_clerk_session_token(token)
 
     def _claims(self, **over):
         now = int(time.time())

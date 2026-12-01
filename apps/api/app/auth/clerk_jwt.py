@@ -86,12 +86,12 @@ def verify_clerk_session_token(token: str) -> Dict[str, Any]:
     jwks_client = _get_jwks_client(jwks_url)
     signing_key = jwks_client.get_signing_key_from_jwt(token)
 
-    options: Dict[str, Any] = {
+    options: dict[str, Any] = {
         "require": ["exp", "iat", "sub", "iss"],
         "verify_iss": True,
         "verify_aud": audience is not None,
     }
-    kwargs: Dict[str, Any] = {"options": options, "issuer": issuer}
+    kwargs: dict[str, Any] = {"options": options, "issuer": issuer}
     if audience is not None:
         kwargs["audience"] = audience
 
