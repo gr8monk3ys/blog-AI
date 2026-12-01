@@ -17,6 +17,7 @@ import asyncio
 import ipaddress
 import json
 import os
+import time
 import socket
 import sys
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -411,132 +412,185 @@ class TestWebSocketAuthentication:
 
 
 # ---------------------------------------------------------------------------
-# 3. Session JWT verification (app.auth.jwt_verifier)
+# 3. JWT Algorithm Pinning (RS256)
 # ---------------------------------------------------------------------------
 
-_JWT_ENV = {
-    "AUTH_JWKS_URL": "https://app.example.test/api/auth/jwks",
-    "AUTH_JWT_ISSUER": "https://app.example.test",
-    "AUTH_JWT_AUDIENCE": "https://app.example.test",
-}
 
-
-class TestSessionJWTVerification:
+class TestJWTAlgorithmPinning:
     """
-    Real tokens signed with an Ed25519 key, the Better Auth JWT plugin default.
-    Only the JWKS fetch is stubbed. The algorithm list is pinned server-side so
-    a token's own `alg` header (e.g. HS256 keyed with the public key) is never
-    trusted.
+    Tests for Clerk JWT verification in app.auth.clerk_jwt.
+
+    The critical security property is that the decode call MUST use
+    algorithms=["RS256"] and MUST NOT trust the algorithm header from the
+    incoming token. This prevents algorithm confusion attacks (e.g.,
+    switching to HS256 with a public key as the HMAC secret).
     """
 
-    @pytest.fixture
-    def keypair(self):
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import (
-            Ed25519PrivateKey,
-        )
+    def test_decode_uses_rs256_algorithm(self):
+        """jwt.decode must be called with algorithms=['RS256']."""
+        from app.auth.clerk_jwt import verify_clerk_session_token
 
-        private_key = Ed25519PrivateKey.generate()
-        return private_key, private_key.public_key()
+        mock_jwks_client = MagicMock()
+        mock_signing_key = MagicMock()
+        mock_signing_key.key = 'fake-rsa-public-key'
+        mock_jwks_client.get_signing_key_from_jwt.return_value = mock_signing_key
 
-    def _sign(self, private_key, **overrides):
-        import time
+        with patch.dict(os.environ, {
+            'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
+        }):
+            with patch('app.auth.clerk_jwt._get_jwks_client', return_value=mock_jwks_client):
+                with patch('app.auth.clerk_jwt.jwt.decode', return_value={'sub': 'user_123'}) as mock_decode:
+                    result = verify_clerk_session_token('fake.jwt.token')
 
-        import jwt
+                    mock_decode.assert_called_once()
+                    call_kwargs = mock_decode.call_args
+                    # The algorithms parameter should be exactly ["RS256"]
+                    assert call_kwargs.kwargs.get('algorithms') == ['RS256'] or (len(call_kwargs.args) > 2 and call_kwargs.args[2] == ['RS256'])
+                    # Check via keyword argument (preferred)
+                    if 'algorithms' in call_kwargs[1]:
+                        assert call_kwargs[1]['algorithms'] == ['RS256']
+                    else:
+                        # Check via positional argument (3rd arg)
+                        assert call_kwargs[0][2] == ['RS256']
 
-        now = int(time.time())
-        claims = {
-            "sub": "user_123",
-            "iss": _JWT_ENV["AUTH_JWT_ISSUER"],
-            "aud": _JWT_ENV["AUTH_JWT_AUDIENCE"],
-            "iat": now,
-            "exp": now + 900,
+    def test_algorithm_from_token_header_is_not_used(self):
+        """
+        The algorithm specified in the JWT header MUST NOT be trusted.
+
+        Even if the token header says "HS256", the decode call must use RS256.
+        This prevents algorithm confusion attacks where an attacker crafts
+        a token using HS256 with a known public key as the HMAC secret.
+        """
+        from app.auth.clerk_jwt import verify_clerk_session_token
+
+        mock_jwks_client = MagicMock()
+        mock_signing_key = MagicMock()
+        mock_signing_key.key = 'fake-rsa-public-key'
+        mock_jwks_client.get_signing_key_from_jwt.return_value = mock_signing_key
+
+        with patch.dict(os.environ, {
+            'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
+        }):
+            with patch('app.auth.clerk_jwt._get_jwks_client', return_value=mock_jwks_client):
+                with patch('app.auth.clerk_jwt.jwt.decode', return_value={'sub': 'user_456'}) as mock_decode:
+                    verify_clerk_session_token('fake.jwt.token')
+
+                    # Inspect all calls to jwt.decode - none should use HS256
+                    for call in mock_decode.call_args_list:
+                        _, kwargs = call
+                        algorithms = kwargs.get('algorithms', [])
+                        assert 'HS256' not in algorithms, (
+                            'jwt.decode must not accept HS256 - algorithm confusion attack vector'
+                        )
+                        assert 'none' not in algorithms, (
+                            'jwt.decode must not accept "none" algorithm'
+                        )
+                        assert algorithms == ['RS256'], (
+                            f'Expected algorithms=["RS256"], got {algorithms}'
+                        )
+
+    def test_verify_clerk_session_token_returns_claims(self):
+        """On successful verification, decoded claims should be returned."""
+        from app.auth.clerk_jwt import verify_clerk_session_token
+
+        expected_claims = {'sub': 'user_789', 'iss': 'https://clerk.example.com', 'exp': 9999999999}
+
+        mock_jwks_client = MagicMock()
+        mock_signing_key = MagicMock()
+        mock_signing_key.key = 'fake-rsa-public-key'
+        mock_jwks_client.get_signing_key_from_jwt.return_value = mock_signing_key
+
+        with patch.dict(os.environ, {
+            'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
+        }):
+            with patch('app.auth.clerk_jwt._get_jwks_client', return_value=mock_jwks_client):
+                with patch('app.auth.clerk_jwt.jwt.decode', return_value=expected_claims):
+                    result = verify_clerk_session_token('fake.jwt.token')
+
+        assert result == expected_claims
+        assert result['sub'] == 'user_789'
+
+    def _signed(self, claims):
+        """Sign real RS256 tokens so jwt.decode's own checks run."""
+        import jwt as pyjwt
+        from cryptography.hazmat.primitives.asymmetric import rsa
+
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        client = MagicMock()
+        client.get_signing_key_from_jwt.return_value = MagicMock(key=key.public_key())
+        return pyjwt.encode(claims, key, algorithm="RS256"), client
+
+    def _verify(self, claims, env):
+        from app.auth.clerk_jwt import verify_clerk_session_token
+
+        token, client = self._signed(claims)
+        base = {
+            'CLERK_JWKS_URL': 'https://clerk.example.com/.well-known/jwks.json',
+            'CLERK_JWT_ISSUER': 'https://clerk.example.com',
+            'CLERK_AUTHORIZED_PARTIES': '',
+            'CLERK_JWT_AUDIENCE': '',
         }
-        claims.update(overrides)
-        return jwt.encode(
-            {k: v for k, v in claims.items() if v is not None},
-            private_key,
-            algorithm="EdDSA",
-        )
+        with patch.dict(os.environ, {**base, **env}), \
+                patch('app.auth.clerk_jwt._get_jwks_client', return_value=client):
+            return verify_clerk_session_token(token)
 
-    def _verify(self, token, public_key):
-        from app.auth.jwt_verifier import verify_session_token
-
-        jwks_client = MagicMock()
-        jwks_client.get_signing_key_from_jwt.return_value = MagicMock(key=public_key)
-        with (
-            patch.dict(os.environ, _JWT_ENV),
-            patch("app.auth.jwt_verifier._get_jwks_client", return_value=jwks_client),
-        ):
-            return verify_session_token(token)
-
-    def test_valid_token_returns_claims_with_sub(self, keypair):
-        private_key, public_key = keypair
-        claims = self._verify(self._sign(private_key), public_key)
-        assert claims["sub"] == "user_123"
-
-    @pytest.mark.parametrize(
-        "overrides",
-        [
-            {"iss": "https://evil.example.test"},
-            {"aud": "https://other.example.test"},
-            {"exp": 1},
-            {"sub": None},
-        ],
-        ids=["wrong-issuer", "wrong-audience", "expired", "missing-sub"],
-    )
-    def test_rejects_bad_claims(self, keypair, overrides):
-        import jwt
-
-        private_key, public_key = keypair
-        with pytest.raises(jwt.PyJWTError):
-            self._verify(self._sign(private_key, **overrides), public_key)
-
-    def test_rejects_token_signed_by_another_key(self, keypair):
-        import jwt
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import (
-            Ed25519PrivateKey,
-        )
-
-        _, public_key = keypair
-        forged = self._sign(Ed25519PrivateKey.generate())
-        with pytest.raises(jwt.PyJWTError):
-            self._verify(forged, public_key)
-
-    def test_rejects_hs256_token_keyed_with_public_key(self, keypair):
-        """Algorithm confusion: an HMAC token keyed with the public key bytes."""
-        import time
-
-        import jwt
-        from cryptography.hazmat.primitives import serialization
-
-        _, public_key = keypair
-        public_bytes = public_key.public_bytes(
-            serialization.Encoding.Raw, serialization.PublicFormat.Raw
-        )
+    def _claims(self, **over):
         now = int(time.time())
-        forged = jwt.encode(
-            {
-                "sub": "attacker",
-                "iss": _JWT_ENV["AUTH_JWT_ISSUER"],
-                "aud": _JWT_ENV["AUTH_JWT_AUDIENCE"],
-                "iat": now,
-                "exp": now + 900,
-            },
-            public_bytes,
-            algorithm="HS256",
-        )
-        with pytest.raises(jwt.PyJWTError):
-            self._verify(forged, public_key)
+        c = {'sub': 'user_1', 'iss': 'https://clerk.example.com', 'iat': now, 'exp': now + 60,
+             'azp': 'https://blog-ai.vivancedata.com'}
+        c.update(over)
+        return {k: v for k, v in c.items() if v is not None}
 
-    @pytest.mark.parametrize("missing", sorted(_JWT_ENV))
-    def test_each_setting_is_required(self, missing):
-        from app.auth.jwt_verifier import is_jwt_auth_configured, verify_session_token
+    def test_valid_token_passes(self):
+        assert self._verify(self._claims(), {})['sub'] == 'user_1'
 
-        env = {**_JWT_ENV, missing: ""}
-        with patch.dict(os.environ, env):
-            assert is_jwt_auth_configured() is False
-            with pytest.raises(ValueError, match=missing):
-                verify_session_token("any.jwt.token")
+    def test_missing_issuer_config_fails_closed(self):
+        from app.auth.clerk_jwt import is_clerk_jwt_configured
+
+        with pytest.raises(ValueError, match='CLERK_JWT_ISSUER'):
+            self._verify(self._claims(), {'CLERK_JWT_ISSUER': ''})
+        with patch.dict(os.environ, {'CLERK_JWKS_URL': 'https://x/jwks', 'CLERK_JWT_ISSUER': ''}):
+            assert not is_clerk_jwt_configured()
+
+    def test_wrong_issuer_rejected(self):
+        import jwt as pyjwt
+
+        with pytest.raises(pyjwt.InvalidIssuerError):
+            self._verify(self._claims(iss='https://evil.example.com'), {})
+
+    @pytest.mark.parametrize('claim', ['exp', 'iat', 'sub', 'iss'])
+    def test_required_claims_enforced(self, claim):
+        import jwt as pyjwt
+
+        with pytest.raises(pyjwt.MissingRequiredClaimError):
+            self._verify(self._claims(**{claim: None}), {})
+
+    def test_expired_token_rejected(self):
+        import jwt as pyjwt
+
+        with pytest.raises(pyjwt.ExpiredSignatureError):
+            self._verify(self._claims(exp=int(time.time()) - 120), {})
+
+    def test_azp_enforced_when_parties_configured(self):
+        import jwt as pyjwt
+
+        env = {'CLERK_AUTHORIZED_PARTIES': 'https://blog-ai.vivancedata.com, https://localhost:3000'}
+        assert self._verify(self._claims(), env)['sub'] == 'user_1'
+        with pytest.raises(pyjwt.InvalidTokenError, match='azp'):
+            self._verify(self._claims(azp='https://evil.example.com'), env)
+        with pytest.raises(pyjwt.InvalidTokenError, match='azp'):
+            self._verify(self._claims(azp=None), env)
+
+    def test_missing_jwks_url_raises_value_error(self):
+        """If CLERK_JWKS_URL is not configured, a ValueError must be raised."""
+        from app.auth.clerk_jwt import get_clerk_jwks_url
+
+        with patch.dict(os.environ, {'CLERK_JWKS_URL': ''}, clear=False):
+            with pytest.raises(ValueError, match='CLERK_JWKS_URL'):
+                get_clerk_jwks_url()
 
 
 # ---------------------------------------------------------------------------
@@ -825,11 +879,11 @@ class TestSecurityFixesIntegration:
         assert asyncio.iscoroutinefunction(authenticate_websocket)
         assert router is not None
 
-    def test_jwt_verifier_module_imports_cleanly(self):
-        """The jwt_verifier module should import without errors."""
-        from app.auth.jwt_verifier import is_jwt_auth_configured, verify_session_token
-        assert callable(verify_session_token)
-        assert callable(is_jwt_auth_configured)
+    def test_clerk_jwt_module_imports_cleanly(self):
+        """The clerk_jwt module should import without errors."""
+        from app.auth.clerk_jwt import verify_clerk_session_token, is_clerk_jwt_configured
+        assert callable(verify_clerk_session_token)
+        assert callable(is_clerk_jwt_configured)
 
     def test_dependencies_module_imports_cleanly(self):
         """The dependencies module should import without errors."""

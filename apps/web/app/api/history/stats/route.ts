@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { requireUserId } from '../../../../lib/auth-session'
+import { requireClerkUserId } from '../../../../lib/clerk-auth'
 import { getSqlOrNull } from '../../../../lib/db'
 
 type ToolCountRow = {
@@ -15,7 +15,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Database not configured' }, { status: 503 })
     }
 
-    const userId = await requireUserId()
+    const userId = await requireClerkUserId()
 
     const [totalRows, favRows, recentRows, byToolRows] = await Promise.all([
       sql.query(

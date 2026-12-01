@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { getUserIdOrNull } from '../../../lib/auth-session'
+import { getClerkUserIdOrNull } from '../../../lib/clerk-auth'
 import ScorePageClient from './ScorePageClient'
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ScorePage() {
-  const userId = await getUserIdOrNull()
+  const userId = await getClerkUserIdOrNull()
   if (!userId) {
     redirect('/sign-in')
   }
