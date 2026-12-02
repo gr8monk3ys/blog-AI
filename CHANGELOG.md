@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.0.0](https://github.com/gr8monk3ys/blog-AI/compare/v0.2.2...v1.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **auth:** production needs BETTER_AUTH_SECRET, BETTER_AUTH_URL, RESEND_API_KEY and EMAIL_FROM on the web app, AUTH_JWKS_URL, AUTH_JWT_ISSUER and AUTH_JWT_AUDIENCE on the API, and migration 011 applied. Existing Clerk accounts are not migrated.
+
+### Features
+
+* **auth:** replace Clerk with Better Auth; move to blog-ai.lscaturchio.xyz ([#261](https://github.com/gr8monk3ys/blog-AI/issues/261)) ([272b326](https://github.com/gr8monk3ys/blog-AI/commit/272b326e2b632796f25d00e9fc67268ec754b37e))
+* serve the FastAPI app from the web project under /backend ([#265](https://github.com/gr8monk3ys/blog-AI/issues/265)) ([ab6141f](https://github.com/gr8monk3ys/blog-AI/commit/ab6141f4286bbaaf0989aef1a9c560b770818e5c))
+
+
+### Bug Fixes
+
+* **api:** default Claude to claude-sonnet-5-5 and drop settings current models reject ([#268](https://github.com/gr8monk3ys/blog-AI/issues/268)) ([478373e](https://github.com/gr8monk3ys/blog-AI/commit/478373e170a0b1ab82a0b6ba140ca01c13ea09a0))
+
+
+### Reverts
+
+* keep Clerk (undo Better Auth migration [#261](https://github.com/gr8monk3ys/blog-AI/issues/261)) ([#269](https://github.com/gr8monk3ys/blog-AI/issues/269)) ([ec310a8](https://github.com/gr8monk3ys/blog-AI/commit/ec310a8f31d2764780c9ac427e7affabab46a5de))
+
 ## [0.2.2](https://github.com/gr8monk3ys/blog-AI/compare/v0.2.1...v0.2.2) (2026-11-25)
 
 
