@@ -1,5 +1,5 @@
 ---
-title: Does AI-Generated Content Count as Plagiarism? How to Check Before You Publish
+title: Does AI-generated content count as plagiarism? How to check before you publish
 date: 2026-09-03
 excerpt: What plagiarism actually means for AI-written text, the two ways it shows up, and how to check a draft before it goes live.
 slug: ai-content-plagiarism-check

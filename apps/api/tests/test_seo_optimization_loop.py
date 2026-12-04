@@ -1,5 +1,6 @@
 """Tests for SEO optimization loop."""
 
+import copy
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -177,3 +178,27 @@ class TestBlogPostConversion:
         # Parse back
         updated = _text_to_sections(text, blog_post)
         assert len(updated.sections) >= 1
+
+    def test_roundtrip_leaves_sections_unchanged(self):
+        from src.seo.optimization_loop import _blog_post_to_text, _text_to_sections
+        from src.types.content import BlogPost, Section, SubTopic
+
+        # The shapes make_blog produces: untitled subtopics, a multi-subtopic
+        # FAQ, multi-paragraph content and a code comment starting with "# ".
+        sections = [
+            Section("Introduction", [SubTopic("", "First paragraph.\n\nSecond paragraph.")]),
+            Section("Setup", [SubTopic("", "```bash\n# install\npip install x\n```")]),
+            Section("FAQ", [SubTopic("Why?", "Because."), SubTopic("How?", "Like this.")]),
+        ]
+        post = BlogPost(title="T", description="A meta description.", sections=sections)
+        expected = copy.deepcopy(sections)
+
+        updated = _text_to_sections(_blog_post_to_text(post), post)
+
+        assert updated.sections == expected, (
+            "_text_to_sections must invert _blog_post_to_text. When the serializer "
+            "writes something that is not section content (title, description), make "
+            "the parser skip it instead of turning it into body text."
+        )
+        assert updated.description == "A meta description."
+

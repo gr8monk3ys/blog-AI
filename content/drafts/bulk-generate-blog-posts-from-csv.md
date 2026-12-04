@@ -1,5 +1,5 @@
 ---
-title: How to Bulk-Generate Blog Posts from a CSV Without Losing Quality Control
+title: How to bulk-generate blog posts from a CSV without losing quality control
 date: 2026-10-26
 excerpt: How a bulk run turns a spreadsheet of topics into a batch of drafts, what the cost estimate and provider settings actually do, and how to review fifty drafts without rubber-stamping them.
 slug: bulk-generate-blog-posts-from-csv

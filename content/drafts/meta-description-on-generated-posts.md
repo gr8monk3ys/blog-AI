@@ -1,5 +1,5 @@
 ---
-title: Where a Generated Post's Meta Description Comes From, and When to Rewrite It
+title: Where a generated post's meta description comes from, and when to rewrite it
 date: 2026-12-03
 excerpt: The meta description on a generated post is written from the title and keywords alone, before any pass edits the body, so reread it against the finished draft.
 slug: meta-description-on-generated-posts
@@ -27,7 +27,7 @@ Two smaller details come from the same call. The tone you pick on /generate is n
 
 The instructions themselves are sensible. The model is told to put the strongest point in the opening stretch of the sentence, to work a primary keyword into the first half, to give the reader a reason to click, to write in the active voice and address the reader as "you", and to skip filler openers such as "Learn everything you need to know about". It is told to keep quotation marks and HTML entities out.
 
-It is also told the description must be exactly 150 to 160 characters. That number is where the next problem starts.
+It is also told the description must be exactly 150 to 160 characters.
 
 ## The cut at 160
 
@@ -41,7 +41,7 @@ Here is what that looks like. Fed a 166-character reply about editorial calendar
 
 ## Nothing after it touches it
 
-The order of operations matters here. After the draft is generated, the optional passes run on the body: proofreading, then humanizing, then the Pro SEO optimization loop, then the fact-check. /blog/proofread-and-humanize-passes-explained covers what the first two do.
+After the draft is generated, the optional passes run on the body: proofreading, then humanizing, then the Pro SEO optimization loop, then the fact-check. /blog/proofread-and-humanize-passes-explained covers what the first two do.
 
 None of them rewrite the description. The proofread and humanize passes copy it across unchanged and work only on the section text. The SEO loop reads the description as part of the text it scores, but when it rewrites the post it replaces the sections and leaves the description as it was. The fact-check reads the body only.
 
