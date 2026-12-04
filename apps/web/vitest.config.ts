@@ -54,15 +54,15 @@ export default defineConfig({
       //
       // Escalation: when measured coverage clears the next whole percent with a
       // safe margin, raise the corresponding floor here so the ratchet actually
-      // tightens. Last raised 2026-12-04 to match measured lines 21.0% /
-      // statements 20.8% / functions 19.5% / branches 19.1% (proxy, blog index
-      // and history client tests). The floors had drifted ~6 points below
+      // tightens. Last raised 2026-12-04 to match measured lines 22.8% /
+      // statements 22.4% / functions 19.9% / branches 20.7% (proxy, blog index,
+      // history client and history route tests). The floors had drifted ~6 points below
       // measured, so a regression of that size went unnoticed.
       thresholds: {
-        branches: 18,
+        branches: 20,
         functions: 19,
-        lines: 20,
-        statements: 20,
+        lines: 22,
+        statements: 22,
       },
     },
   },

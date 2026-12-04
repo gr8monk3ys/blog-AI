@@ -41,13 +41,17 @@ places where an agent can change code and prove the change without the owner wat
 - [x] `tests/proxy.test.ts`: 13 tests over the CSP, nonce forwarding and every auth branch, with
       Clerk's real path matcher (gap 2).
 - [x] `tests/lib/blog-index.test.ts` and `tests/lib/history-api.test.ts` (gap 4 and the history client).
-- [x] Coverage floors raised to measured: 20 / 18 / 19 / 20 (gap 3).
+- [x] `tests/app/api/history.test.ts`: the history routes keep every query scoped to the signed-in
+      user, bind every value as a parameter, cap the page size, and answer 401 / 404 / 503 (part of gap 5).
+- [x] Coverage floors raised to measured: statements 22, branches 20, functions 19, lines 22 (gap 3).
+      Web coverage 17.7% -> 22.4% statements.
 - Each new test file was checked against deliberate breakage of the code it covers (wrong
   `frame-ancestors`, inverted protected-route check, permissive slug regex, dropped 503 handling,
-  removed sort): each mutation turned tests red.
+  removed sort, a history query without the user scope, a POST that trusts the body's `user_id`,
+  no page cap): each mutation turned tests red.
 
 ## Next
 
-- Route-handler tests for `app/api/history/**` with a mocked `getSqlOrNull`, then raise the floor again (gap 5).
+- Route-handler tests for the other `app/api/**` handlers (brand profiles, blog posts, templates) in the same style, then raise the floor again (gap 5).
 - Ask the owner whether a Clerk test user or testing token may be added to CI secrets, then add
   one Playwright journey: sign in, generate, save to history, publish (gap 6).
