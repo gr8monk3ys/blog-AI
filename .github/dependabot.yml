@@ -19,10 +19,17 @@ updates:
       applies-to: security-updates
       patterns:
       - '*'
-- package-ecosystem: npm
-  directory: /apps/web
+# bun, not npm, at the workspace root: the lockfile is the root bun.lock, and CI
+# installs with `bun install --frozen-lockfile`. The npm ecosystem pointed at
+# /apps/web bumped package.json without touching bun.lock, so every Dependabot
+# PR failed "lockfile had changes, but lockfile is frozen" (#272-#274).
+# The 7-day cooldown keeps a version this new out of a bump, as healthcalc.xyz does.
+- package-ecosystem: bun
+  directory: /
   schedule:
     interval: monthly
+  cooldown:
+    default-days: 7
   open-pull-requests-limit: 3
   ignore:
     # TypeScript 7 (the Go-native compiler) ships no JS compiler API, so
