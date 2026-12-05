@@ -11,9 +11,26 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.auth import verify_api_key
-from src.config import get_settings
+from src.config import (
+    get_settings,
+    is_image_generation_available,
+    is_knowledge_base_available,
+)
 
 router = APIRouter(tags=["config"])
+
+
+class FeatureFlags(BaseModel):
+    """Optional features that depend on extra provider keys."""
+
+    image_generation: bool = Field(
+        default=False,
+        description="Image generation (needs an OpenAI or Stability AI key)",
+    )
+    knowledge_base: bool = Field(
+        default=False,
+        description="Knowledge base (needs an embeddings key)",
+    )
 
 
 class LLMConfigResponse(BaseModel):
@@ -30,6 +47,10 @@ class LLMConfigResponse(BaseModel):
     models: Dict[str, str] = Field(
         default_factory=dict,
         description="Model names per provider (non-sensitive)",
+    )
+    features: FeatureFlags = Field(
+        default_factory=FeatureFlags,
+        description="Which optional features this deployment can serve",
     )
 
 
@@ -51,5 +72,9 @@ async def get_llm_config(_: str = Depends(verify_api_key)) -> LLMConfigResponse:
             "anthropic": llm.anthropic_model,
             "gemini": llm.gemini_model,
         },
+        features=FeatureFlags(
+            image_generation=is_image_generation_available(),
+            knowledge_base=is_knowledge_base_available(),
+        ),
     )
 

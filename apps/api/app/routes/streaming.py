@@ -11,6 +11,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 
+from src.config import get_default_llm_provider
 from src.text_generation import GenerationOptions, StreamEventType, stream_text
 from src.text_generation.core import create_provider_from_env
 
@@ -330,7 +331,7 @@ Each event contains a JSON payload with the token data.
 async def stream_via_sse(
     conversation_id: str,
     prompt: str = Query(..., description="The prompt to generate from"),
-    provider: str = Query("openai", description="LLM provider"),
+    provider: Optional[str] = Query(None, description="LLM provider (defaults to the configured default)"),
     max_tokens: int = Query(4000, ge=1, le=32000),
     temperature: float = Query(0.7, ge=0.0, le=2.0),
     x_api_key: str = Header(..., alias="X-API-Key", description="API key for authentication"),
@@ -367,6 +368,8 @@ async def stream_via_sse(
     # 32k tokens per request, unmetered. Check the quota before generating
     # and record the generation once it completes.
     await require_quota(user_id)
+
+    provider = provider or get_default_llm_provider()
 
     async def generate_events():
         """Generate SSE events from the stream."""

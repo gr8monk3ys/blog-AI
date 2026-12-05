@@ -6,6 +6,8 @@ import { DocumentTextIcon } from '@heroicons/react/24/outline'
 import { API_ENDPOINTS, apiFetch } from '../../lib/api'
 import { useToast } from '../../hooks/useToast'
 import { useConfirmModal } from '../../hooks/useConfirmModal'
+import { useLlmConfig } from '../../hooks/useLlmConfig'
+import FeatureUnavailable from '../../components/FeatureUnavailable'
 import type { KBDocument, KBStatsWithLimits } from '../../types/knowledge'
 import DocumentsTab from './components/DocumentsTab'
 import SearchTab from './components/SearchTab'
@@ -23,6 +25,8 @@ export default function KnowledgePage() {
 
   const { showToast, ToastComponent } = useToast()
   const { confirm, ConfirmModalComponent } = useConfirmModal()
+  const { features } = useLlmConfig()
+  const kbOff = features?.knowledge_base === false
 
   const fetchDocuments = useCallback(async () => {
     try {
@@ -51,8 +55,9 @@ export default function KnowledgePage() {
   }, [fetchDocuments, fetchStats])
 
   useEffect(() => {
+    if (kbOff) return
     refresh().finally(() => setLoading(false))
-  }, [refresh])
+  }, [refresh, kbOff])
 
   const handleDelete = useCallback(
     async (docId: string, filename: string) => {
@@ -81,6 +86,16 @@ export default function KnowledgePage() {
   )
 
   const tabNames = ['Documents', 'Search', 'Usage']
+
+  if (kbOff) {
+    return (
+      <FeatureUnavailable
+        Icon={DocumentTextIcon}
+        title="Knowledge Base"
+        message="The knowledge base is turned off for now. It needs a document-embeddings service that isn't set up yet, so blog generation runs without it."
+      />
+    )
+  }
 
   return (
     <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8">

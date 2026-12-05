@@ -9,6 +9,8 @@ import SingleImageTab from './components/SingleImageTab'
 import BlogImagesTab from './components/BlogImagesTab'
 import type { ImageStylesResponse } from '../../types/images'
 import { useUrlSearchParam } from '../../hooks/useUrlSearchParam'
+import { useLlmConfig } from '../../hooks/useLlmConfig'
+import FeatureUnavailable from '../../components/FeatureUnavailable'
 
 const TABS = [
   { id: 'single', label: 'Single Image' },
@@ -25,6 +27,7 @@ export default function ImageGenerationPage() {
   const [styles, setStyles] = useState<ImageStylesResponse | null>(null)
   const [proAccess, setProAccess] = useState<boolean | null>(null)
   const { showToast, ToastComponent } = useToast()
+  const { features } = useLlmConfig()
 
   useEffect(() => {
     async function checkAccess() {
@@ -57,6 +60,16 @@ export default function ImageGenerationPage() {
     checkAccess()
     fetchStyles()
   }, [])
+
+  if (features?.image_generation === false) {
+    return (
+      <FeatureUnavailable
+        Icon={PhotoIcon}
+        title="AI Image Generation"
+        message="Image generation is turned off for now. Text generation runs on Claude, and images need an image model that isn't set up yet."
+      />
+    )
+  }
 
   if (proAccess === false) {
     return (

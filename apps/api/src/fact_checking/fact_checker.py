@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 def check_facts(
     content: str,
     sources: Optional[list[dict[str, str]]] = None,
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
     options: Optional[GenerationOptions] = None,
 ) -> FactCheckResult:
     """
@@ -52,7 +52,10 @@ def check_facts(
     # Step 2: If no sources provided, attempt web research
     if not sources:
         try:
-            from src.research.web_researcher import conduct_web_research, extract_research_sources
+            from src.research.web_researcher import (
+                conduct_web_research,
+                extract_research_sources,
+            )
             from src.types.research import SearchOptions
 
             # Use claim texts as search queries

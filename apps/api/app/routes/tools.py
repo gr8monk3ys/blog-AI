@@ -18,10 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
-from ..auth import verify_api_key
-from ..error_handlers import sanitize_error_message
-from ..middleware import increment_usage_for_operation, require_pro_tier, require_quota
-
+from src.config import get_default_llm_provider
 from src.scoring import score_content
 from src.tools import (
     ToolCategory,
@@ -39,6 +36,10 @@ from src.types.scoring import (
 from src.types.tools import CategoryInfo, ToolDefinition, ToolMetadata
 from src.types.usage import QuotaExceededError
 from src.usage.quota_service import get_usage_stats
+
+from ..auth import verify_api_key
+from ..error_handlers import sanitize_error_message
+from ..middleware import increment_usage_for_operation, require_pro_tier, require_quota
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +91,7 @@ class ToolExecuteRequest(BaseModel):
         max_length=100,
     )
     provider_type: Literal["openai", "anthropic", "gemini"] = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="LLM provider to use (openai, anthropic, or gemini)"
     )
     options: Optional[GenerationOptionsRequest] = Field(
@@ -461,7 +462,7 @@ class VariationExecuteRequest(BaseModel):
         description="Number of variations to generate (2-3)"
     )
     provider_type: Literal["openai", "anthropic", "gemini"] = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="LLM provider to use"
     )
     include_scores: bool = Field(

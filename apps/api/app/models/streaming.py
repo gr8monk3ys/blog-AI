@@ -7,6 +7,8 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from src.config import get_default_llm_provider
+
 from ..utils.sanitization import contains_injection_attempt, sanitize_text
 from .validation import MAX_TOPIC_LENGTH
 
@@ -16,7 +18,7 @@ class StreamingGenerationRequest(BaseModel):
 
     prompt: str = Field(..., min_length=1, max_length=MAX_TOPIC_LENGTH * 10)
     conversation_id: str = Field(..., min_length=1, max_length=100)
-    provider: Literal["openai", "anthropic", "gemini"] = Field(default="openai")
+    provider: Literal["openai", "anthropic", "gemini"] = Field(default_factory=get_default_llm_provider)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     max_tokens: int = Field(default=4000, ge=1, le=32000)
     top_p: float = Field(default=0.9, ge=0.0, le=1.0)
@@ -57,7 +59,7 @@ class StreamingBlogRequest(BaseModel):
     keywords: List[str] = Field(default=[])
     tone: str = Field(default="informative")
     conversation_id: str = Field(..., min_length=1, max_length=100)
-    provider: Literal["openai", "anthropic", "gemini"] = Field(default="openai")
+    provider: Literal["openai", "anthropic", "gemini"] = Field(default_factory=get_default_llm_provider)
     section_index: Optional[int] = Field(default=None, ge=0)
     session_id: Optional[str] = Field(default=None, max_length=100)
 

@@ -108,7 +108,7 @@ def get_categories() -> List[Dict[str, Any]]:
 def generate_from_template(
     template_id: str,
     fields: Dict[str, Any],
-    provider_type: ProviderType = "openai",
+    provider_type: Optional[ProviderType] = None,
     options: Optional[GenerationOptions] = None,
 ) -> Dict[str, Any]:
     """Fill a prompt template with user fields, call the LLM, and return output.
