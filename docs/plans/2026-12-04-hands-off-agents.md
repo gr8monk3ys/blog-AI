@@ -19,8 +19,11 @@ places where an agent can change code and prove the change without the owner wat
 
 ## Gaps that stop an agent proving its own change
 
-1. **Dependabot cannot produce a mergeable PR.** Fixed by switching the ecosystem to `bun` at the
-   workspace root, with a 7-day cooldown.
+1. **Dependabot cannot produce a mergeable PR.** Fixed for version updates by switching the
+   ecosystem to `bun` at the workspace root, with a 7-day cooldown. Not for security updates:
+   Dependabot does not support them for bun, so a security PR it raises against
+   `apps/web/package.json` still leaves `bun.lock` stale. Those fixes come from the dep-hygiene
+   loop (`bun audit`, then a bump) or by hand with `bun update`.
 2. **The security gate has no tests.** `proxy.ts` decides who reaches a protected route and mints
    the CSP nonce; a change there could only be checked by hand.
 3. **The coverage floor is not a floor.** At 6 points below measured, a change could delete a
@@ -37,7 +40,8 @@ places where an agent can change code and prove the change without the owner wat
 
 ## This pass
 
-- [x] Dependabot on `bun` at `/` with a cooldown (gap 1).
+- [x] Dependabot version updates on `bun` at `/` with a cooldown, and a test that rejects a
+      `security-updates` group under `bun`, which Dependabot never applies (gap 1, version updates only).
 - [x] `tests/proxy.test.ts`: 13 tests over the CSP, nonce forwarding and every auth branch, with
       Clerk's real path matcher (gap 2).
 - [x] `tests/lib/blog-index.test.ts` and `tests/lib/history-api.test.ts` (gap 4 and the history client).
