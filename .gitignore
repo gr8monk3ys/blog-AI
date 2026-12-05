@@ -102,3 +102,4 @@ tsconfig.tsbuildinfo
 
 # Impeccable per-developer detector overrides
 .impeccable/config.local.json
+CLAUDE.local.md
