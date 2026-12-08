@@ -8,12 +8,12 @@ name: Deploy Watchdog
 # commit has no successful Production deployment attached, which is exactly
 # what that outage looked like from the GitHub side.
 #
-# Vercel records each deploy as a GitHub Deployment (environment "Production",
-# creator vercel[bot]) on the deployed commit, so this needs only the repo's
-# own API: no Vercel token, nothing to rotate. deploy.yml also records its own
-# lowercase "production" deployments for the backend image; the Deployments
-# API filter is case-insensitive, so both are considered, and the status of the
-# newest one is what gets checked.
+# Vercel records each deploy as a GitHub Deployment (environment
+# "Production – <project>", creator vercel[bot]) on the deployed commit, so this
+# needs only the repo's own API: no Vercel token, nothing to rotate. deploy.yml
+# also records its own lowercase "production" deployments for the backend
+# image; every environment whose name starts with "production" is considered,
+# and one of them reporting success passes the check.
 
 on:
   schedule:
@@ -69,9 +69,13 @@ jobs:
               sha = commit.parents[0].sha;
             }
 
-            const { data: deployments } = await github.rest.repos.listDeployments({
-              owner, repo, sha: sha, environment: 'Production', per_page: 5,
+            // This repo has two Vercel projects, so Vercel names the environments
+            // "Production – blog-ai" and "Production – blog-ai-api"; the API's
+            // environment filter matches whole names only, so filter here.
+            const { data: allDeployments } = await github.rest.repos.listDeployments({
+              owner, repo, sha: sha, per_page: 30,
             });
+            const deployments = allDeployments.filter((d) => /^production\b/i.test(d.environment));
             if (deployments.length === 0) {
               core.setFailed(
                 `No Production deployment exists for ${branch}@${sha.slice(0, 7)}. ` +
