@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { API_ENDPOINTS, apiFetch } from '../lib/api'
-import type { LlmConfig, LlmProviderType } from '../types/llm'
+import type { LlmConfig, LlmFeatureFlags, LlmProviderType } from '../types/llm'
 
-const FALLBACK_PROVIDERS: LlmProviderType[] = ['openai', 'anthropic', 'gemini']
+// Claude first: it is the default text provider when the backend can't be reached.
+const FALLBACK_PROVIDERS: LlmProviderType[] = ['anthropic', 'openai', 'gemini']
 
 export function useLlmConfig(): {
   loading: boolean
@@ -13,6 +14,8 @@ export function useLlmConfig(): {
   config: LlmConfig | null
   availableProviders: LlmProviderType[]
   defaultProvider: LlmProviderType
+  /** Optional features; null until loaded or when the backend doesn't report them. */
+  features: LlmFeatureFlags | null
 } {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -54,8 +57,10 @@ export function useLlmConfig(): {
   const defaultProvider = useMemo(() => {
     const v = config?.default_provider
     if (v && availableProviders.includes(v)) return v
-    return availableProviders[0] || 'openai'
+    return availableProviders[0] || 'anthropic'
   }, [availableProviders, config])
 
-  return { loading, error, config, availableProviders, defaultProvider }
+  const features = config?.features ?? null
+
+  return { loading, error, config, availableProviders, defaultProvider, features }
 }

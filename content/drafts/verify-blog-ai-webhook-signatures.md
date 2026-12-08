@@ -1,5 +1,5 @@
 ---
-title: What a Blog AI Webhook Sends, and How to Verify It Came From Blog AI
+title: What a Blog AI webhook sends, and how to verify it came from Blog AI
 date: 2026-11-23
 excerpt: Which webhook events Blog AI sends today, what a signed delivery looks like on the wire, and a short verifier that checks the signature against the raw request body.
 slug: verify-blog-ai-webhook-signatures

@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from src.config import get_default_llm_provider
 
 # =============================================================================
 # Security Constants (inline for independence from app.validators)
@@ -42,6 +43,14 @@ class JobPriority(str, Enum):
     NORMAL = "normal"
     HIGH = "high"
     URGENT = "urgent"
+
+
+def _default_fallback_providers() -> List[str]:
+    """Configured providers other than the default, in preference order."""
+    from src.config import get_settings
+
+    default = get_default_llm_provider()
+    return [p for p in get_settings().llm.available_providers if p != default]
 
 
 class ProviderStrategy(str, Enum):
@@ -234,11 +243,11 @@ class EnhancedBatchRequest(BaseModel):
         description="How to distribute work across providers"
     )
     preferred_provider: str = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="Preferred provider (openai, anthropic, gemini)"
     )
     fallback_providers: List[str] = Field(
-        default_factory=lambda: ["anthropic", "gemini"],
+        default_factory=_default_fallback_providers,
         description="Fallback providers if primary fails"
     )
 
@@ -453,7 +462,7 @@ class RetryRequest(BaseModel):
 
 def estimate_batch_cost(
     items: List[BatchItemInput],
-    provider: str = "openai",
+    provider: Optional[str] = None,
     strategy: ProviderStrategy = ProviderStrategy.SINGLE,
     research_enabled: bool = False,
 ) -> CostEstimate:
@@ -519,7 +528,7 @@ def estimate_batch_cost(
         estimated_cost = sum(cost_breakdown.values()) / len(cost_breakdown)
     else:
         # Use selected provider
-        estimated_cost = cost_breakdown.get(provider, cost_breakdown["openai"])
+        estimated_cost = cost_breakdown.get(provider or "", cost_breakdown["anthropic"])
 
     return CostEstimate(
         estimated_input_tokens=total_input_tokens,

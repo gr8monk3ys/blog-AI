@@ -483,7 +483,7 @@ def _is_recoverable_error(e: Exception) -> bool:
 
 async def stream_text_simple(
     prompt: str,
-    provider_type: ProviderType = "openai",
+    provider_type: Optional[ProviderType] = None,
     options: Optional[GenerationOptions] = None,
 ) -> AsyncGenerator[str, None]:
     """

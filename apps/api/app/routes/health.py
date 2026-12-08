@@ -21,8 +21,14 @@ from fastapi.responses import JSONResponse
 
 from app.auth import verify_api_key
 from app.version import __version__
-from src.config import Settings, get_settings
-from src.db import get_database_url, is_database_configured, fetchrow as db_fetchrow
+from src.config import (
+    Settings,
+    get_settings,
+    is_image_generation_available,
+    is_knowledge_base_available,
+)
+from src.db import fetchrow as db_fetchrow
+from src.db import get_database_url, is_database_configured
 from src.storage import redis_client as _redis_client_instance
 
 logger = logging.getLogger(__name__)
@@ -123,6 +129,8 @@ def _get_feature_availability(settings: Settings) -> Dict[str, Any]:
     db_ok = settings.is_database_configured
     stripe_ok = settings.is_stripe_configured
     has_llm = settings.has_llm_provider
+    images_ok = is_image_generation_available()
+    kb_ok = is_knowledge_base_available()
 
     def _feature(available: bool, note: Optional[str] = None) -> Dict[str, Any]:
         return {"available": available, "note": note}
@@ -151,6 +159,20 @@ def _get_feature_availability(settings: Settings) -> Dict[str, Any]:
         "web_research": _feature(
             settings.has_research_api,
             None if settings.has_research_api else "Requires SERP_API_KEY or TAVILY_API_KEY",
+        ),
+        "image_generation": _feature(
+            images_ok,
+            None if images_ok else "Requires OPENAI_API_KEY or STABILITY_API_KEY",
+        ),
+        "knowledge_base": _feature(
+            kb_ok,
+            None
+            if kb_ok
+            else (
+                "Disabled by ENABLE_KNOWLEDGE_BASE"
+                if not settings.knowledge_base.is_enabled
+                else "Requires OPENAI_API_KEY, VOYAGE_API_KEY or COHERE_API_KEY for embeddings"
+            ),
         ),
     }
 

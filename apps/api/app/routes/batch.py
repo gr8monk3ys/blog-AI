@@ -388,7 +388,7 @@ async def import_csv_batch(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(..., description="CSV file with topics"),
     provider_strategy: ProviderStrategy = Query(default=ProviderStrategy.SINGLE),
-    preferred_provider: str = Query(default="openai"),
+    preferred_provider: Optional[str] = Query(default=None),
     research_enabled: bool = Query(default=False),
     proofread_enabled: bool = Query(default=True),
     humanize_enabled: bool = Query(default=False),
@@ -566,7 +566,7 @@ async def get_csv_template() -> Response:
 async def estimate_cost(
     items: List[BatchItemInput],
     provider_strategy: ProviderStrategy = Query(default=ProviderStrategy.SINGLE),
-    preferred_provider: str = Query(default="openai"),
+    preferred_provider: Optional[str] = Query(default=None),
     research_enabled: bool = Query(default=False),
     auth_ctx: AuthorizationContext = Depends(require_content_access),
 ) -> CostEstimate:

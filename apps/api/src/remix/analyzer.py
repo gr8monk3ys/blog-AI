@@ -11,12 +11,17 @@ import re
 import uuid
 from typing import Any, Dict, List, Optional
 
-from src.text_generation.core import GenerationOptions, generate_text, create_provider_from_env
+from src.config import get_default_llm_provider
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.remix import (
+    FORMAT_METADATA,
     ContentAnalysis,
     ContentChunk,
     ContentFormat,
-    FORMAT_METADATA,
 )
 from src.utils.cache import get_content_analysis_cache
 
@@ -42,8 +47,8 @@ class ContentAnalyzer:
     MAX_TOKENS = 2000
     ANALYSIS_TEMPERATURE = 0.3
 
-    def __init__(self, provider_type: str = "openai"):
-        self.provider_type = provider_type
+    def __init__(self, provider_type: Optional[str] = None):
+        self.provider_type = provider_type or get_default_llm_provider()
         self.provider = create_provider_from_env(provider_type)
         self.options = GenerationOptions(
             temperature=self.ANALYSIS_TEMPERATURE,
@@ -361,7 +366,7 @@ Return ONLY the JSON, no other text."""
 
 def analyze_content(
     content: Dict[str, Any],
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
 ) -> ContentAnalysis:
     """Convenience function to analyze content."""
     analyzer = ContentAnalyzer(provider_type)

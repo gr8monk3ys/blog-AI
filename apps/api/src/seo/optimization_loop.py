@@ -6,8 +6,13 @@ import logging
 from typing import Optional
 
 from src.seo.content_optimizer import optimize_content
-from src.text_generation.core import GenerationOptions, create_provider_from_env, generate_text
-from src.types.content import Section, SubTopic as SubTopicModel
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
+from src.types.content import Section
+from src.types.content import SubTopic as SubTopicModel
 from src.types.seo import (
     ContentScore,
     OptimizationSuggestion,
@@ -101,7 +106,14 @@ def _text_to_sections(text: str, blog_post):
         current_section_title = ""
         current_subtopics = []
 
-    for line in text.split("\n"):
+    # Everything before the first section heading is the title and description
+    # that _blog_post_to_text writes, not body text.
+    lines = text.split("\n")
+    body_start = next(
+        (i for i, line in enumerate(lines) if line.strip().startswith("## ")), len(lines)
+    )
+
+    for line in lines[body_start:]:
         stripped = line.strip()
         if stripped.startswith("## "):
             flush_section()
@@ -109,9 +121,6 @@ def _text_to_sections(text: str, blog_post):
         elif stripped.startswith("### "):
             flush_subtopic()
             current_subtopic_title = stripped[4:].strip()
-        elif stripped.startswith("# "):
-            # Skip title line
-            continue
         else:
             current_content_lines.append(line)
 
@@ -127,7 +136,7 @@ def optimize_until_threshold(
     keyword: str,
     serp_analysis: Optional[SERPAnalysis] = None,
     thresholds: Optional[SEOThresholds] = None,
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
     options: Optional[GenerationOptions] = None,
 ) -> SEOOptimizationResult:
     """

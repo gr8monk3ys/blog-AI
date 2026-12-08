@@ -47,7 +47,7 @@ function useRemixPageContentView() {
     defaultProvider,
     error: llmConfigError,
   } = useLlmConfig()
-  const [provider, setProvider] = useState<LlmProviderType>('openai')
+  const [provider, setProvider] = useState<LlmProviderType>(defaultProvider)
   const [providerTouched, setProviderTouched] = useState(false)
 
   useEffect(() => {

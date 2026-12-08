@@ -20,8 +20,8 @@ from src.book.make_book import (
     post_process_book,
 )
 from src.brand.storage import get_brand_voice_storage
+from src.config import get_default_llm_provider, get_settings
 from src.organizations import AuthorizationContext
-from src.config import get_settings
 from src.text_generation.core import (
     GenerationOptions,
     RateLimitError,
@@ -146,7 +146,7 @@ async def generate_book_endpoint(
             raise PermissionError("Not authorized for this conversation")
 
         settings = get_settings()
-        provider_type = request.provider_type or settings.llm.default_provider or "openai"
+        provider_type = request.provider_type or get_default_llm_provider()
         if provider_type not in settings.llm.available_providers:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

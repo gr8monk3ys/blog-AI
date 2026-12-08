@@ -21,6 +21,8 @@ from urllib.parse import urlparse
 
 import nh3
 
+from src.config import get_default_llm_provider
+
 # =============================================================================
 # Constants
 # =============================================================================
@@ -252,7 +254,7 @@ def validate_provider(provider: str) -> str:
         ValueError: If provider is not in allowed list
     """
     if not provider:
-        return "openai"  # Default
+        return get_default_llm_provider()
 
     normalized = provider.lower().strip()
 

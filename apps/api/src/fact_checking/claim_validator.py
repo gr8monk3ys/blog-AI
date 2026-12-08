@@ -6,7 +6,11 @@ import json
 import logging
 from typing import Optional
 
-from src.text_generation.core import GenerationOptions, create_provider_from_env, generate_text
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.fact_check import Claim, ClaimVerification, VerificationStatus
 
 logger = logging.getLogger(__name__)
@@ -37,7 +41,7 @@ Rules:
 def validate_claim(
     claim: Claim,
     source_snippets: list[dict[str, str]],
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
     options: Optional[GenerationOptions] = None,
 ) -> ClaimVerification:
     """
@@ -101,7 +105,7 @@ def validate_claim(
 def validate_claims(
     claims: list[Claim],
     source_snippets: list[dict[str, str]],
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
     options: Optional[GenerationOptions] = None,
 ) -> list[ClaimVerification]:
     """Validate a batch of claims against source material."""
