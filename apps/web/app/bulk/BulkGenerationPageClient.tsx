@@ -55,7 +55,7 @@ function useBulkGenerationPageView() {
   // Tier 1 features: Provider and cost tracking
   const [providerStrategy, setProviderStrategy] = useState<ProviderStrategy>('single')
   const { config: llmConfig, availableProviders, defaultProvider } = useLlmConfig()
-  const [preferredProvider, setPreferredProvider] = useState<LlmProviderType>('openai')
+  const [preferredProvider, setPreferredProvider] = useState<LlmProviderType>(defaultProvider)
   const [providerTouched, setProviderTouched] = useState(false)
   const [costEstimate, setCostEstimate] = useState<CostEstimate | null>(null)
   const [providersUsed, setProvidersUsed] = useState<Record<string, number>>({})

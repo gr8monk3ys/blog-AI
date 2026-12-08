@@ -16,6 +16,11 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from src.config import (
+    image_provider_key_var,
+    is_image_generation_available,
+    is_image_provider_configured,
+)
 from src.images import ImageGenerationError, ImageGenerator
 from src.organizations import AuthorizationContext, Permission
 from src.types.images import (
@@ -32,8 +37,8 @@ from src.types.images import (
     ImageType,
 )
 
-from ..dependencies.organization import get_optional_organization_context
 from ..dependencies import require_content_creation
+from ..dependencies.organization import get_optional_organization_context
 from ..error_handlers import sanitize_error_message
 from ..middleware import require_pro_tier
 
@@ -52,6 +57,27 @@ def get_image_generator() -> ImageGenerator:
     if _image_generator is None:
         _image_generator = ImageGenerator()
     return _image_generator
+
+
+def _provider_value(provider) -> str:
+    """Return the plain provider name from an ImageProvider enum or string."""
+    return getattr(provider, "value", provider) or "openai"
+
+
+def _require_image_provider(provider: str) -> None:
+    """Fail fast with a clear 503 when the image provider has no API key.
+
+    Text generation runs on Claude, which has no image model, so image
+    generation stays off until an OpenAI (DALL-E) or Stability key is added.
+    """
+    if not is_image_provider_configured(provider):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                f"Image generation with '{provider}' is not available on this "
+                f"deployment. It requires {image_provider_key_var(provider)}."
+            ),
+        )
 
 
 # Response models for API documentation
@@ -115,6 +141,8 @@ async def generate_image(
         f"org: {auth_ctx.organization_id}, "
         f"type: {request.image_type}, provider: {request.provider}"
     )
+
+    _require_image_provider(_provider_value(request.provider))
 
     # Validate that we have either a prompt or content
     if not request.custom_prompt and not request.content:
@@ -216,6 +244,8 @@ async def generate_blog_images(
         f"social: {request.generate_social}, "
         f"inline_count: {request.inline_count}"
     )
+
+    _require_image_provider(_provider_value(request.provider))
 
     if not request.content:
         raise HTTPException(
@@ -354,7 +384,8 @@ async def get_available_styles(
         ),
     ]
 
-    providers = ["openai", "stability"]
+    # Only advertise providers that have a key on this deployment.
+    providers = [p for p in ("openai", "stability") if is_image_provider_configured(p)]
 
     return AvailableStyles(
         styles=styles,
@@ -378,6 +409,7 @@ async def image_service_health():
 
     return {
         "status": "healthy" if (openai_configured or stability_configured) else "degraded",
+        "available": is_image_generation_available(),
         "providers": {
             "openai": "configured" if openai_configured else "not_configured",
             "stability": "configured" if stability_configured else "not_configured",

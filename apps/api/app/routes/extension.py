@@ -23,7 +23,7 @@ from src.blog.make_blog import (
     generate_blog_post_with_research,
     post_process_blog_post,
 )
-from src.config import get_settings
+from src.config import get_default_llm_provider, get_settings
 from src.planning.content_outline import generate_content_outline
 from src.text_generation.core import (
     GenerationOptions,
@@ -33,11 +33,11 @@ from src.text_generation.core import (
     generate_text,
 )
 from src.types.providers import ProviderType
+from src.usage.quota_service import get_usage_stats
 
 from ..auth import api_key_store, verify_api_key
 from ..error_handlers import sanitize_error_message
 from ..middleware import increment_usage_for_operation, require_pro_tier, require_quota
-from src.usage.quota_service import get_usage_stats
 
 logger = logging.getLogger(__name__)
 
@@ -168,7 +168,7 @@ async def extension_auth(request: ExtensionAuthRequest):
 
 def _resolve_provider(provider_type: Optional[str]) -> str:
     settings = get_settings()
-    provider = (provider_type or settings.llm.default_provider or "openai").strip().lower()
+    provider = (provider_type or get_default_llm_provider()).strip().lower()
     allowed = {"openai", "anthropic", "gemini"}
     if provider not in allowed:
         raise HTTPException(

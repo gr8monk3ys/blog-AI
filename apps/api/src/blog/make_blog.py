@@ -32,7 +32,7 @@ from ..text_generation.core import (
     create_provider_from_env,
     generate_text,
 )
-from ..types.content import BlogPost, ContentType, Section, SubTopic, SourceCitation
+from ..types.content import BlogPost, ContentType, Section, SourceCitation, SubTopic
 from ..types.providers import ProviderType
 
 
@@ -49,7 +49,7 @@ def generate_blog_post(
     include_faqs: bool = True,
     tone: str = "informative",
     brand_voice: Optional[str] = None,
-    provider_type: ProviderType = "openai",
+    provider_type: Optional[ProviderType] = None,
     options: Optional[GenerationOptions] = None,
 ) -> BlogPost:
     """
@@ -146,7 +146,7 @@ def generate_blog_post_with_research(
     include_faqs: bool = True,
     tone: str = "informative",
     brand_voice: Optional[str] = None,
-    provider_type: ProviderType = "openai",
+    provider_type: Optional[ProviderType] = None,
     options: Optional[GenerationOptions] = None,
 ) -> BlogPost:
     """

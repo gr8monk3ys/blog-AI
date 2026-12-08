@@ -7,23 +7,24 @@ Main orchestration layer for transforming content across multiple formats.
 import asyncio
 import logging
 import time
-from typing import Any, Dict, List, Optional
 from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-from src.remix.analyzer import ContentAnalyzer
-from src.remix.adapters import get_adapter, FormatAdapter
 from src.brand.storage import get_brand_voice_storage
+from src.config import get_default_llm_provider
+from src.remix.adapters import FormatAdapter, get_adapter
+from src.remix.analyzer import ContentAnalyzer
 from src.types.remix import (
     ContentAnalysis,
     ContentFormat,
     QualityScore,
     RemixedContent,
-    RemixRequest,
-    RemixResponse,
     RemixPreviewRequest,
     RemixPreviewResponse,
+    RemixRequest,
+    RemixResponse,
     get_format_info,
 )
 
@@ -31,8 +32,8 @@ from src.types.remix import (
 class RemixService:
     """Orchestrates content remixing across multiple formats."""
 
-    def __init__(self, provider_type: str = "openai"):
-        self.provider_type = provider_type
+    def __init__(self, provider_type: Optional[str] = None):
+        self.provider_type = provider_type or get_default_llm_provider()
         self.analyzer = ContentAnalyzer(provider_type)
         self._executor = ThreadPoolExecutor(max_workers=5)
 
@@ -254,9 +255,10 @@ class RemixService:
 _service_instance: Optional[RemixService] = None
 
 
-def get_remix_service(provider_type: str = "openai") -> RemixService:
+def get_remix_service(provider_type: Optional[str] = None) -> RemixService:
     """Get or create the remix service singleton."""
     global _service_instance
+    provider_type = provider_type or get_default_llm_provider()
     if _service_instance is None or _service_instance.provider_type != provider_type:
         _service_instance = RemixService(provider_type)
     return _service_instance

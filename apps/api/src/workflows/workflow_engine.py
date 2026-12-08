@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Callable, Coroutine, Dict, List, Optional
 
+from src.config import get_default_llm_provider
+
 from ..text_generation.core import (
     GenerationOptions,
     LLMProvider,
@@ -156,7 +158,7 @@ class WorkflowEngine:
         self,
         workflow: Workflow,
         variables: Dict[str, Any],
-        provider_type: ProviderType = "openai",
+        provider_type: Optional[ProviderType] = None,
         options: Optional[GenerationOptions] = None,
         progress_callback: Optional[ProgressCallback] = None,
     ) -> WorkflowExecution:
@@ -179,6 +181,7 @@ class WorkflowEngine:
         """
         self._cancelled = False
         options = options or GenerationOptions()
+        provider_type = provider_type or get_default_llm_provider()
         provider = await asyncio.to_thread(create_provider_from_env, provider_type)
 
         # Deep-copy steps so the template is not mutated.
@@ -477,7 +480,7 @@ async def _execute_generate_blog(
     keywords = _resolve_keywords(context)
     tone = variables.get("tone", config.get("tone", "informative"))
     brand_voice = variables.get("brand_voice")
-    provider_type = context.get("provider_type", "openai")
+    provider_type = context.get("provider_type") or get_default_llm_provider()
     num_sections = config.get("sections", 5)
 
     has_research = any(
@@ -548,7 +551,7 @@ async def _execute_generate_book(
     keywords = _resolve_keywords(context)
     tone = variables.get("tone", config.get("tone", "informative"))
     brand_voice = variables.get("brand_voice")
-    provider_type = context.get("provider_type", "openai")
+    provider_type = context.get("provider_type") or get_default_llm_provider()
     num_chapters = config.get("chapters", 5)
     sections_per_chapter = config.get("sections_per_chapter", 3)
 
@@ -742,7 +745,7 @@ async def _execute_remix(
     from ..remix.service import RemixService
     from ..types.remix import ContentFormat, RemixRequest
 
-    provider_type = context.get("provider_type", "openai")
+    provider_type = context.get("provider_type") or get_default_llm_provider()
     formats_raw = config.get("formats", ["twitter_thread", "linkedin_post"])
     target_formats = []
     for fmt in formats_raw:
@@ -887,7 +890,11 @@ async def _execute_publish_github(
 ) -> Dict[str, Any]:
     """Publish content as a file to GitHub."""
     from ..integrations.github import upload_file
-    from ..types.integrations import GitHubCredentials, GitHubFileOptions, GitHubRepository
+    from ..types.integrations import (
+        GitHubCredentials,
+        GitHubFileOptions,
+        GitHubRepository,
+    )
 
     variables = context.get("variables", {})
     gh_config = variables.get("github", {})
@@ -1003,7 +1010,7 @@ async def _execute_fact_check(
         check_facts,
         content=content,
         sources=sources,
-        provider_type=provider.config.provider_type if hasattr(provider, "config") else "openai",
+        provider_type=provider.config.provider_type if hasattr(provider, "config") else get_default_llm_provider(),
         options=options,
     )
     return {

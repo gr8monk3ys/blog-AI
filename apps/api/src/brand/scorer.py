@@ -4,18 +4,23 @@ Voice Consistency Scorer.
 Scores generated content against a trained brand voice fingerprint.
 """
 
+import json
 import logging
 import re
-import json
 from typing import Any, Dict, List, Optional
 
-from src.text_generation.core import GenerationOptions, generate_text, create_provider_from_env
 from src.brand.analyzer import VoiceAnalyzer
+from src.config import get_default_llm_provider
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.brand import (
+    ContentType,
+    SampleAnalysis,
     VoiceFingerprint,
     VoiceScore,
-    SampleAnalysis,
-    ContentType,
 )
 
 logger = logging.getLogger(__name__)
@@ -24,8 +29,8 @@ logger = logging.getLogger(__name__)
 class VoiceScorer:
     """Scores content for consistency with a brand voice fingerprint."""
 
-    def __init__(self, provider_type: str = "openai"):
-        self.provider_type = provider_type
+    def __init__(self, provider_type: Optional[str] = None):
+        self.provider_type = provider_type or get_default_llm_provider()
         self.provider = create_provider_from_env(provider_type)
         self.analyzer = VoiceAnalyzer(provider_type)
         self.options = GenerationOptions(
@@ -314,7 +319,7 @@ def score_content(
     content: str,
     fingerprint: VoiceFingerprint,
     content_type: ContentType = ContentType.TEXT,
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
 ) -> VoiceScore:
     """Convenience function to score content."""
     scorer = VoiceScorer(provider_type)

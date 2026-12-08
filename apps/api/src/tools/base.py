@@ -12,6 +12,8 @@ from abc import ABC, abstractmethod
 from string import Template
 from typing import Any, Dict, List, Optional, Type
 
+from src.config import get_default_llm_provider
+
 from ..text_generation.core import (
     TextGenerationError,
     create_provider_from_env,
@@ -296,7 +298,7 @@ class BaseTool(ABC):
         self,
         inputs: Dict[str, Any],
         provider: Optional[LLMProvider] = None,
-        provider_type: ProviderType = "openai",
+        provider_type: Optional[ProviderType] = None,
         options: Optional[GenerationOptions] = None,
     ) -> ToolExecutionResult:
         """
@@ -332,6 +334,7 @@ class BaseTool(ABC):
 
             # Get or create provider
             if provider is None:
+                provider_type = provider_type or get_default_llm_provider()
                 provider = create_provider_from_env(provider_type)
 
             # Set up generation options
@@ -399,7 +402,7 @@ class BaseTool(ABC):
         inputs: Dict[str, Any],
         variation_count: int = 2,
         provider: Optional[LLMProvider] = None,
-        provider_type: ProviderType = "openai",
+        provider_type: Optional[ProviderType] = None,
         include_scores: bool = True,
         keywords: Optional[List[str]] = None,
     ) -> VariationGenerationResult:
@@ -471,6 +474,7 @@ class BaseTool(ABC):
 
             # Get or create provider
             if provider is None:
+                provider_type = provider_type or get_default_llm_provider()
                 provider = create_provider_from_env(provider_type)
 
             # Generate each variation
