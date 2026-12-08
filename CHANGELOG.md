@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/gr8monk3ys/blog-ai/compare/v1.0.0...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* make Claude the default text provider; gate images and KB on their keys ([#270](https://github.com/gr8monk3ys/blog-ai/issues/270)) ([3cc4756](https://github.com/gr8monk3ys/blog-ai/commit/3cc4756f9cf1e8dc2f0b0761181573074e289db2))
+
 ## [1.0.0](https://github.com/gr8monk3ys/blog-AI/compare/v0.2.2...v1.0.0) (2026-12-02)
 
 
