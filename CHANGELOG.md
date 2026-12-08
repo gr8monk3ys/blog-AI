@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/gr8monk3ys/blog-ai/compare/v1.1.0...v1.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** deploy watchdog recognises Vercel's per-project environments ([#285](https://github.com/gr8monk3ys/blog-ai/issues/285)) ([09addfe](https://github.com/gr8monk3ys/blog-ai/commit/09addfebbaa56e279b2d3979b0227c9d9a343b24))
+
 ## [1.1.0](https://github.com/gr8monk3ys/blog-ai/compare/v1.0.0...v1.1.0) (2026-12-08)
 
 
