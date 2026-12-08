@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "test:e2e:coverage": "bun ../../scripts/run_e2e_coverage.mjs",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:headed": "playwright test --headed"
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:signed-in": "playwright test -c playwright.signed-in.config.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.11",
@@ -47,6 +48,7 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
+    "@clerk/testing": "2.3.10",
     "@eslint/js": "^10.0.1",
     "@next/bundle-analyzer": "16.4.6",
     "@playwright/test": "^1.58.2",
