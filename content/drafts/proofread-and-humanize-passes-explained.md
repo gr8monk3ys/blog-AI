@@ -1,5 +1,5 @@
 ---
-title: What the Proofread and Humanize Passes Actually Do to an AI Draft
+title: What the proofread and humanize passes actually do to an AI draft
 date: 2026-10-29
 excerpt: What happens to a draft between generation and your screen when proofreading and humanizing are switched on, what each pass is told to change, and the one setting the humanize pass ignores.
 slug: proofread-and-humanize-passes-explained

@@ -1,5 +1,5 @@
 ---
-title: How AI Fact-Checking Confidence Scores Work (and When to Trust Them)
+title: How AI fact-checking confidence scores work (and when to trust them)
 date: 2026-09-28
 excerpt: What happens when a draft's claims get cross-referenced against live sources, how the confidence score is built, and where a human still needs to step in.
 slug: ai-fact-checking-confidence-scores
