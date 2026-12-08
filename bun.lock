@@ -12,7 +12,7 @@
     },
     "apps/web": {
       "name": "@blog-ai/web",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "dependencies": {
         "@clerk/nextjs": "^7.10.11",
         "@fontsource-variable/fraunces": "^5.3.0",
@@ -42,7 +42,7 @@
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@next/bundle-analyzer": "16.4.3",
+        "@next/bundle-analyzer": "16.4.6",
         "@playwright/test": "^1.58.2",
         "@resvg/resvg-js": "^2.6.2",
         "@testing-library/jest-dom": "^7.0.1",
@@ -299,7 +299,7 @@
 
     "@neondatabase/serverless": ["@neondatabase/serverless@1.2.2", "", {}, "sha512-Zkq+/V9o34IKntqe8c0JMjxQ+MLF/t695x4IXHMKchHk/rn8rqpC1oZ3qouh1UFMDr/nRlrCtSlcsaxTmeclJg=="],
 
-    "@next/bundle-analyzer": ["@next/bundle-analyzer@16.4.3", "", { "dependencies": { "webpack-bundle-analyzer": "4.10.1" } }, "sha512-FGcLziT2rqvGZTxZUjnCzwjCANnigN9vrbCm+1hQtzXbbtc1bXBTRmkXohVqyB/ReF5bOjpM2bNJQhz0PfLk9Q=="],
+    "@next/bundle-analyzer": ["@next/bundle-analyzer@16.4.6", "", { "dependencies": { "webpack-bundle-analyzer": "4.10.1" } }, "sha512-Evp2ETZoDcqpg5LZPeJNG51o1Bc5vH+LPSP+BmSkdjeykMCh1fMB/shs3bJVbTOxYp7wC3Ed3HLo0jgX1BdxNA=="],
 
     "@next/env": ["@next/env@16.4.6", "", {}, "sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA=="],
 
