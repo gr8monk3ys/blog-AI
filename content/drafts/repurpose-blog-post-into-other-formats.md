@@ -1,5 +1,5 @@
 ---
-title: How to Repurpose One Blog Post into Social, Email, and Video Without Losing the Point
+title: How to repurpose one blog post into social, email, and video without losing the point
 date: 2026-10-22
 excerpt: How the remix workflow turns one finished post into a thread, a LinkedIn post, a newsletter, or a video script, and what to check in each before it goes out.
 slug: repurpose-blog-post-into-other-formats

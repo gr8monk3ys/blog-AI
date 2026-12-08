@@ -5,23 +5,28 @@ Each adapter transforms analyzed content into a specific format
 with platform-specific optimizations.
 """
 
-from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
 import json
 import re
+from abc import ABC, abstractmethod
+from typing import Any, Dict, List, Optional
 
-from src.text_generation.core import GenerationOptions, generate_text, create_provider_from_env
+from src.config import get_default_llm_provider
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.remix import (
+    FORMAT_METADATA,
     ContentAnalysis,
     ContentFormat,
+    EmailNewsletter,
+    InstagramCarousel,
+    LinkedInPost,
+    PodcastNotes,
     QualityScore,
     TwitterThread,
-    LinkedInPost,
-    EmailNewsletter,
     YouTubeScript,
-    InstagramCarousel,
-    PodcastNotes,
-    FORMAT_METADATA,
 )
 
 
@@ -31,8 +36,8 @@ class FormatAdapter(ABC):
     format: ContentFormat
     max_length: int = 5000
 
-    def __init__(self, provider_type: str = "openai"):
-        self.provider_type = provider_type
+    def __init__(self, provider_type: Optional[str] = None):
+        self.provider_type = provider_type or get_default_llm_provider()
         self.provider = create_provider_from_env(provider_type)
         self.options = GenerationOptions(
             temperature=0.7,
@@ -460,7 +465,7 @@ Generate the show notes:"""
 class GenericAdapter(FormatAdapter):
     """Generic adapter for formats without specific implementations."""
 
-    def __init__(self, format: ContentFormat, provider_type: str = "openai"):
+    def __init__(self, format: ContentFormat, provider_type: Optional[str] = None):
         super().__init__(provider_type)
         self.format = format
         metadata = FORMAT_METADATA.get(format, {})
@@ -510,7 +515,7 @@ ADAPTERS: Dict[ContentFormat, type] = {
 }
 
 
-def get_adapter(format: ContentFormat, provider_type: str = "openai") -> FormatAdapter:
+def get_adapter(format: ContentFormat, provider_type: Optional[str] = None) -> FormatAdapter:
     """Get the appropriate adapter for a format."""
     adapter_class = ADAPTERS.get(format)
     if adapter_class:

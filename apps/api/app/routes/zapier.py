@@ -26,7 +26,12 @@ from src.blog.make_blog import (
     generate_blog_post,
     generate_blog_post_with_research,
 )
-from src.text_generation.core import GenerationOptions, RateLimitError, TextGenerationError
+from src.config import get_default_llm_provider
+from src.text_generation.core import (
+    GenerationOptions,
+    RateLimitError,
+    TextGenerationError,
+)
 from src.types.webhooks import (
     WebhookEventType,
     WebhookSubscription,
@@ -392,7 +397,7 @@ async def _generate_content_async(
                     title=request.topic,
                     keywords=request.keywords or [],
                     tone=request.tone,
-                    provider_type="openai",
+                    provider_type=get_default_llm_provider(),
                     options=options,
                 )
             )
@@ -403,7 +408,7 @@ async def _generate_content_async(
                     title=request.topic,
                     keywords=request.keywords or [],
                     tone=request.tone,
-                    provider_type="openai",
+                    provider_type=get_default_llm_provider(),
                     options=options,
                 )
             )

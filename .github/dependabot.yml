@@ -19,10 +19,24 @@ updates:
       applies-to: security-updates
       patterns:
       - '*'
-- package-ecosystem: npm
-  directory: /apps/web
+# bun, not npm, at the workspace root: the lockfile is the root bun.lock, and CI
+# installs with `bun install --frozen-lockfile`. The npm ecosystem pointed at
+# /apps/web bumped package.json without touching bun.lock, so every Dependabot
+# PR failed "lockfile had changes, but lockfile is frozen" (#272-#274).
+# The 7-day cooldown keeps a version this new out of a bump, as healthcalc.xyz does.
+# Dependabot supports version updates for bun but not security updates, so this
+# block raises no security PRs. Security fixes for the bun workspace come from the
+# orchestrator's dep-hygiene loop (`bun audit --level high`, then a patch/minor
+# bump), or by hand with `bun update <package>` at the repo root. A security PR
+# Dependabot still raises against apps/web/package.json leaves bun.lock stale and
+# fails the frozen install: apply the same bump with `bun update` instead.
+# apps/web/tests/scripts/dependabot-config.test.ts keeps this block honest.
+- package-ecosystem: bun
+  directory: /
   schedule:
     interval: monthly
+  cooldown:
+    default-days: 7
   open-pull-requests-limit: 3
   ignore:
     # TypeScript 7 (the Go-native compiler) ships no JS compiler API, so
@@ -41,10 +55,6 @@ updates:
       update-types:
       - minor
       - patch
-    security-updates:
-      applies-to: security-updates
-      patterns:
-      - '*'
 - package-ecosystem: github-actions
   directory: /
   schedule:
