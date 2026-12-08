@@ -44,9 +44,9 @@
     "verify:e2e": "bun run test:e2e:coverage && node scripts/verify-summary.mjs e2e apps/web/reports/e2e.json"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.58.2",
-    "dependency-cruiser": "^18.8.0"
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "dependency-cruiser": "^18.9.0"
   },
   "overrides": {
     "glob": "^13.0.6",
