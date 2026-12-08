@@ -15,14 +15,19 @@ from src.utils.cache import get_voice_analysis_cache
 
 logger = logging.getLogger(__name__)
 
-from src.text_generation.core import GenerationOptions, generate_text, create_provider_from_env
+from src.config import get_default_llm_provider
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.brand import (
-    SampleAnalysis,
-    VocabularyProfile,
-    SentencePatterns,
-    ToneDistribution,
-    StyleMetrics,
     ContentType,
+    SampleAnalysis,
+    SentencePatterns,
+    StyleMetrics,
+    ToneDistribution,
+    VocabularyProfile,
 )
 
 
@@ -34,8 +39,8 @@ class VoiceAnalyzer:
     MAX_TOKENS = 2000
     ANALYSIS_TEMPERATURE = 0.2
 
-    def __init__(self, provider_type: str = "openai"):
-        self.provider_type = provider_type
+    def __init__(self, provider_type: Optional[str] = None):
+        self.provider_type = provider_type or get_default_llm_provider()
         self.provider = create_provider_from_env(provider_type)
         self.options = GenerationOptions(
             temperature=self.ANALYSIS_TEMPERATURE,
@@ -369,7 +374,7 @@ Return ONLY the JSON, no other text."""
 def analyze_sample(
     content: str,
     content_type: ContentType = ContentType.TEXT,
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
 ) -> SampleAnalysis:
     """Convenience function to analyze a sample."""
     analyzer = VoiceAnalyzer(provider_type)

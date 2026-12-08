@@ -14,15 +14,15 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
-from src.config import get_settings
+from src.config import get_default_llm_provider, get_settings
 from src.organizations import AuthorizationContext
 from src.remix.service import get_remix_service
 from src.types.remix import (
     ContentFormat,
-    RemixRequest,
-    RemixResponse,
     RemixPreviewRequest,
     RemixPreviewResponse,
+    RemixRequest,
+    RemixResponse,
     get_available_formats,
     get_format_info,
 )
@@ -30,9 +30,8 @@ from src.types.remix import (
 from ..auth import verify_api_key
 from ..dependencies import require_content_access, require_content_creation
 from ..error_handlers import sanitize_error_message
-from ..storage import conversations
 from ..middleware import increment_usage_for_operation, require_pro_tier, require_quota
-
+from ..storage import conversations
 
 router = APIRouter(prefix="/remix", tags=["Content Remix"])
 
@@ -41,7 +40,7 @@ _ALLOWED_PROVIDERS = {"openai", "anthropic", "gemini"}
 
 def _normalize_provider(provider: str) -> str:
     """Normalize and validate provider names, including deployment config."""
-    v = (provider or "").strip().lower() or "openai"
+    v = (provider or "").strip().lower() or get_default_llm_provider()
     if v not in _ALLOWED_PROVIDERS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -87,7 +86,7 @@ class RemixRequestAPI(BaseModel):
         description="Conversation ID for tracking"
     )
     provider: str = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="LLM provider to use"
     )
 
@@ -110,7 +109,7 @@ class PreviewRequestAPI(BaseModel):
         description="Target format identifier"
     )
     provider: str = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="LLM provider to use"
     )
 
@@ -133,7 +132,7 @@ class AnalyzeRequestAPI(BaseModel):
         description="Source content to analyze"
     )
     provider: str = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="LLM provider to use"
     )
 

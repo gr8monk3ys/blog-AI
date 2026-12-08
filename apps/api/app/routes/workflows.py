@@ -20,11 +20,11 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from src.config import get_settings
+from src.config import get_default_llm_provider, get_settings
 from src.organizations import AuthorizationContext
 from src.text_generation.core import GenerationOptions
-from src.workflows.preset_workflows import PRESET_WORKFLOWS, build_preset_workflow
 from src.workflows import workflow_store
+from src.workflows.preset_workflows import PRESET_WORKFLOWS, build_preset_workflow
 from src.workflows.workflow_engine import (
     StepType,
     Workflow,
@@ -51,7 +51,7 @@ _ALLOWED_PROVIDERS = {"openai", "anthropic", "gemini"}
 
 def _validate_provider(provider: str) -> str:
     """Normalize and validate a provider string."""
-    v = (provider or "").strip().lower() or "openai"
+    v = (provider or "").strip().lower() or get_default_llm_provider()
     if v not in _ALLOWED_PROVIDERS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -95,7 +95,7 @@ class ExecuteWorkflowRequest(BaseModel):
         default_factory=dict,
         description="Runtime variables (topic, keywords, tone, etc.)",
     )
-    provider: str = Field(default="openai", description="LLM provider to use")
+    provider: str = Field(default_factory=get_default_llm_provider, description="LLM provider to use")
     preset_id: Optional[str] = Field(
         default=None,
         description="If set, execute a preset workflow instead of a custom one",

@@ -6,7 +6,11 @@ import json
 import logging
 from typing import Optional
 
-from src.text_generation.core import GenerationOptions, create_provider_from_env, generate_text
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.fact_check import Claim, ClaimType
 
 logger = logging.getLogger(__name__)
@@ -30,7 +34,7 @@ Do NOT include opinions, predictions, or subjective statements.
 
 def extract_claims(
     content: str,
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
     options: Optional[GenerationOptions] = None,
 ) -> list[Claim]:
     """

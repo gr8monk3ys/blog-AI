@@ -30,7 +30,7 @@ function useContentGeneratorView({ conversationId, setContent, setLoading }: Con
   const [brandVoiceEnabled, setBrandVoiceEnabled] = useState(false)
   const [selectedBrandProfile, setSelectedBrandProfile] = useState<BrandProfile | null>(null)
   const { availableProviders, defaultProvider } = useLlmConfig()
-  const [providerType, setProviderType] = useState<LlmProviderType>('openai')
+  const [providerType, setProviderType] = useState<LlmProviderType>(defaultProvider)
   const [error, setError] = useState<string | null>(null);
   const [errorKind, setErrorKind] = useState<
     'auth' | 'forbidden' | 'rate-limit' | 'unavailable' | 'offline' | 'limit' | 'generic'

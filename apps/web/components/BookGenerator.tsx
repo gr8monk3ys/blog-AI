@@ -27,7 +27,7 @@ function useBookGeneratorView({ conversationId, setContent, setLoading }: BookGe
   const [brandVoiceEnabled, setBrandVoiceEnabled] = useState(false)
   const [selectedBrandProfile, setSelectedBrandProfile] = useState<BrandProfile | null>(null)
   const { availableProviders, defaultProvider } = useLlmConfig()
-  const [providerType, setProviderType] = useState<LlmProviderType>('openai')
+  const [providerType, setProviderType] = useState<LlmProviderType>(defaultProvider)
   const [error, setError] = useState<string | null>(null);
 
   const hasUserSelection = useRef(false)

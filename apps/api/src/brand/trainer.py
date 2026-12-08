@@ -10,25 +10,30 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-from src.text_generation.core import GenerationOptions, generate_text, create_provider_from_env
 from src.brand.analyzer import VoiceAnalyzer
+from src.config import get_default_llm_provider
+from src.text_generation.core import (
+    GenerationOptions,
+    create_provider_from_env,
+    generate_text,
+)
 from src.types.brand import (
-    SampleAnalysis,
-    VoiceFingerprint,
-    VocabularyProfile,
-    SentencePatterns,
-    ToneDistribution,
-    StyleMetrics,
-    VoiceSample,
     ContentType,
+    SampleAnalysis,
+    SentencePatterns,
+    StyleMetrics,
+    ToneDistribution,
+    VocabularyProfile,
+    VoiceFingerprint,
+    VoiceSample,
 )
 
 
 class VoiceTrainer:
     """Trains voice fingerprints from analyzed samples."""
 
-    def __init__(self, provider_type: str = "openai"):
-        self.provider_type = provider_type
+    def __init__(self, provider_type: Optional[str] = None):
+        self.provider_type = provider_type or get_default_llm_provider()
         self.provider = create_provider_from_env(provider_type)
         self.analyzer = VoiceAnalyzer(provider_type)
         self.options = GenerationOptions(
@@ -293,7 +298,7 @@ Start with "This brand voice..." or "The writing style..."
 def train_voice_profile(
     profile_id: str,
     samples: List[VoiceSample],
-    provider_type: str = "openai",
+    provider_type: Optional[str] = None,
 ) -> VoiceFingerprint:
     """Convenience function to train a voice profile."""
     trainer = VoiceTrainer(provider_type)

@@ -15,9 +15,7 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
-from ..auth import verify_api_key
-from ..error_handlers import sanitize_error_message
-from ..middleware import increment_usage_for_operation, require_quota
+from src.config import get_default_llm_provider
 from src.templates.template_engine import (
     generate_from_template,
     get_all_templates,
@@ -26,6 +24,10 @@ from src.templates.template_engine import (
     get_templates_by_category,
 )
 from src.types.providers import GenerationOptions
+
+from ..auth import verify_api_key
+from ..error_handlers import sanitize_error_message
+from ..middleware import increment_usage_for_operation, require_quota
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +82,7 @@ class TemplateGenerateRequest(BaseModel):
         description="Template field values keyed by field name",
     )
     provider_type: Literal["openai", "anthropic", "gemini"] = Field(
-        default="openai",
+        default_factory=get_default_llm_provider,
         description="LLM provider to use",
     )
     options: Optional[GenerationOptionsRequest] = Field(

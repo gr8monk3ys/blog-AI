@@ -30,17 +30,18 @@ from fastapi import (
 )
 from pydantic import BaseModel, Field
 
-from src.knowledge import KnowledgeService, KnowledgeBaseError
+from src.config import is_knowledge_base_available
+from src.knowledge import KnowledgeBaseError, KnowledgeService
 from src.knowledge.knowledge_service import get_knowledge_service
 from src.organizations import AuthorizationContext
 from src.types.knowledge import DocumentType, SearchFilter
 
 from ..auth import verify_api_key
 from ..dependencies import (
+    OrganizationAuthContext,
     require_knowledge_read,
     require_knowledge_write,
     require_org_scoped_api_key,
-    OrganizationAuthContext,
 )
 from ..error_handlers import sanitize_error_message
 from ..middleware import require_quota
@@ -146,8 +147,19 @@ class DeleteResponse(BaseModel):
 # =============================================================================
 
 
+KNOWLEDGE_BASE_UNAVAILABLE = (
+    "The knowledge base is not available on this deployment. It needs an "
+    "embeddings key (OPENAI_API_KEY, VOYAGE_API_KEY or COHERE_API_KEY)."
+)
+
+
 async def get_service() -> KnowledgeService:
-    """Get the knowledge service instance."""
+    """Get the knowledge service instance, or 503 when it can't run here."""
+    if not is_knowledge_base_available():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=KNOWLEDGE_BASE_UNAVAILABLE,
+        )
     service = get_knowledge_service()
     await service.initialize()
     return service

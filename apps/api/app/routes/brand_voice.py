@@ -20,7 +20,6 @@ from ..auth import verify_api_key
 from ..error_handlers import sanitize_error_message
 from ..middleware import require_pro_tier
 
-
 # =============================================================================
 # Security Constants
 # =============================================================================
@@ -41,6 +40,7 @@ from src.brand.analyzer import VoiceAnalyzer
 from src.brand.scorer import VoiceScorer
 from src.brand.storage import get_brand_voice_storage
 from src.brand.trainer import VoiceTrainer
+from src.config import get_default_llm_provider
 from src.types.brand import (
     ContentType,
     SampleAnalysis,
@@ -61,7 +61,7 @@ class AnalyzeSampleRequest(BaseModel):
     """Request to analyze a content sample with security validation."""
     content: str = Field(..., min_length=50, max_length=50000, description="Content to analyze")
     content_type: str = Field(default="text", max_length=20, description="Type of content")
-    provider: str = Field(default="openai", description="LLM provider")
+    provider: str = Field(default_factory=get_default_llm_provider, description="LLM provider")
 
     @field_validator("content")
     @classmethod
@@ -81,7 +81,7 @@ class AnalyzeSampleRequest(BaseModel):
     def validate_provider(cls, v):
         """Validate provider against whitelist."""
         if not v:
-            return "openai"
+            return get_default_llm_provider()
         v = str(v).lower().strip()
         if v not in ALLOWED_PROVIDERS:
             raise ValueError(f"Invalid provider. Allowed: {', '.join(sorted(ALLOWED_PROVIDERS))}")
@@ -176,7 +176,7 @@ class TrainVoiceRequest(BaseModel):
         max_length=100,
         description="Specific sample IDs to use (None = all samples)"
     )
-    provider: str = Field(default="openai")
+    provider: str = Field(default_factory=get_default_llm_provider)
 
     @field_validator("profile_id")
     @classmethod
@@ -195,7 +195,7 @@ class TrainVoiceRequest(BaseModel):
     def validate_provider(cls, v):
         """Validate provider against whitelist."""
         if not v:
-            return "openai"
+            return get_default_llm_provider()
         v = str(v).lower().strip()
         if v not in ALLOWED_PROVIDERS:
             raise ValueError(f"Invalid provider. Allowed: {', '.join(sorted(ALLOWED_PROVIDERS))}")
@@ -231,7 +231,7 @@ class ScoreContentRequest(BaseModel):
     profile_id: str = Field(..., max_length=100, description="Brand profile ID")
     content: str = Field(..., min_length=20, max_length=50000, description="Content to score")
     content_type: str = Field(default="text", max_length=20)
-    provider: str = Field(default="openai")
+    provider: str = Field(default_factory=get_default_llm_provider)
 
     @field_validator("profile_id")
     @classmethod
@@ -263,7 +263,7 @@ class ScoreContentRequest(BaseModel):
     def validate_provider(cls, v):
         """Validate provider against whitelist."""
         if not v:
-            return "openai"
+            return get_default_llm_provider()
         v = str(v).lower().strip()
         if v not in ALLOWED_PROVIDERS:
             raise ValueError(f"Invalid provider. Allowed: {', '.join(sorted(ALLOWED_PROVIDERS))}")

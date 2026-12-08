@@ -1,5 +1,5 @@
 ---
-title: How to Keep AI Content On-Brand Without Rewriting Every Draft
+title: How to keep AI content on-brand without rewriting every draft
 date: 2026-07-13
 excerpt: A practical workflow for training an AI writing tool on your brand voice so drafts ship with less rewriting, not more.
 slug: keep-ai-content-on-brand

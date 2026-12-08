@@ -13,6 +13,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Set
 
+from src.config import get_default_llm_provider
 from src.text_generation import (
     GenerationOptions,
     StreamEvent,
@@ -93,7 +94,7 @@ class StreamingService:
         conversation_id: str,
         user_id: str,
         prompt: str,
-        provider_type: ProviderType = "openai",
+        provider_type: Optional[ProviderType] = None,
         options: Optional[GenerationOptions] = None,
         session_id: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
@@ -118,6 +119,7 @@ class StreamingService:
         """
         session_id = session_id or str(uuid.uuid4())
         options = options or GenerationOptions()
+        provider_type = provider_type or get_default_llm_provider()
 
         session = StreamSession(
             session_id=session_id,

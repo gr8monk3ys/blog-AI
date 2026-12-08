@@ -1,5 +1,5 @@
 ---
-title: How the SEO Score Actually Works (and What to Fix First When It Fails)
+title: How the SEO score actually works (and what to fix first when it fails)
 date: 2026-10-01
 excerpt: The five dimensions behind the SEO score, how they're weighted, and why readability is the one writers chase first even though it matters least.
 slug: how-seo-score-works

@@ -21,19 +21,19 @@ from src.blog.make_blog import (
     generate_blog_post_with_research,
     post_process_blog_post,
 )
+from src.brand.storage import get_brand_voice_storage
+from src.config import get_default_llm_provider, get_settings
 from src.fact_checking.fact_checker import check_facts
+from src.organizations import AuthorizationContext
 from src.seo.optimization_loop import optimize_until_threshold
 from src.seo.serp_analyzer import analyze_serp
-from src.types.seo import SEOOptimizationResult, SEOThresholds
-from src.brand.storage import get_brand_voice_storage
-from src.organizations import AuthorizationContext
-from src.config import get_settings
 from src.text_generation.core import (
     GenerationOptions,
     RateLimitError,
     TextGenerationError,
     create_provider_from_env,
 )
+from src.types.seo import SEOOptimizationResult, SEOThresholds
 from src.webhooks import webhook_service
 
 from ..auth import verify_api_key
@@ -157,7 +157,7 @@ async def generate_blog(
             raise PermissionError("Not authorized for this conversation")
 
         settings = get_settings()
-        provider_type = request.provider_type or settings.llm.default_provider or "openai"
+        provider_type = request.provider_type or get_default_llm_provider()
         if provider_type not in settings.llm.available_providers:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

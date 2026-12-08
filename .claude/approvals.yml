@@ -1,0 +1,7 @@
+version: 1
+mode: observe
+rules:
+  - purpose: "One person is enough for every change."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 1 }
+    advisory: ["claude/code_review"]  # without this line, Code Review no longer starts automatically

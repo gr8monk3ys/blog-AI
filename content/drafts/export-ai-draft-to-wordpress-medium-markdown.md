@@ -1,5 +1,5 @@
 ---
-title: How to Export an AI Draft to WordPress, Medium, or Markdown (and What to Clean Up First)
+title: How to export an AI draft to WordPress, Medium, or Markdown (and what to clean up first)
 date: 2026-11-05
 excerpt: What each option in the Export menu actually produces, and the cleanup to do before an exported draft goes live on WordPress, Medium or a static site.
 slug: export-ai-draft-to-wordpress-medium-markdown
