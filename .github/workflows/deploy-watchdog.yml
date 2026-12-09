@@ -29,6 +29,11 @@ jobs:
   verify:
     name: Latest main commit has a live Production deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: read
+      statuses: read
+      issues: write
     steps:
       - name: Check newest commit for a successful Production deployment
         uses: actions/github-script@v9
@@ -104,3 +109,32 @@ jobs:
               `No Production deployment for ${sha.slice(0, 7)} reached 'success' (${states.join(', ')}). ` +
               'Inspect the deployment in Vercel.'
             );
+
+      - name: Open, update or close the failure issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: Deploy watchdog is failing
+          ISSUE_BODY: The daily deploy watchdog failed, so production may not be serving the default branch. The run log says why.
+          OUTCOME: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number="$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" \
+            --json number,title --jq '[.[] | select(.title == env.ISSUE_TITLE)][0].number // empty')"
+
+          case "$OUTCOME" in
+            success)
+              if [ -n "$number" ]; then
+                gh issue close "$number" --comment "Passing again: $RUN_URL"
+              fi
+              ;;
+            failure)
+              body="$ISSUE_BODY Latest failing run: $RUN_URL"
+              if [ -n "$number" ]; then
+                gh issue edit "$number" --body "$body"
+              else
+                gh issue create --title "$ISSUE_TITLE" --body "$body"
+              fi
+              ;;
+          esac
