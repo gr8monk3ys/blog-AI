@@ -44,13 +44,13 @@
     "verify:e2e": "bun run test:e2e:coverage && node scripts/verify-summary.mjs e2e apps/web/reports/e2e.json"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.58.2",
-    "dependency-cruiser": "^18.8.0"
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "dependency-cruiser": "^18.9.0"
   },
   "overrides": {
-    "glob": "^13.0.6",
-    "minimatch": "^10.2.4",
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.12",
     "nanoid": "^3.3.16",
     "rollup": "^4.59.0",
     "serialize-javascript": "^7.0.4",
