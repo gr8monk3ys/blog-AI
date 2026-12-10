@@ -1,0 +1,31 @@
+# Blog AI
+
+> Blog AI is an AI writing tool for founders and lean marketing teams: train your brand voice once, then generate SEO blog posts, books and campaign copy.
+
+## What it is
+
+- A web app that writes long-form blog posts and books in a brand voice you train from your own writing.
+- Generation is a pipeline, not one prompt: each post is outlined, written one section at a time with your brand voice, then proofread.
+- Includes an SEO content workflow, bulk generation from a CSV of topics, and exports to Markdown, JSON and CSV.
+- Runs on OpenAI and Anthropic models.
+
+## Who it is for
+
+Founders, consultants and small marketing teams who publish on a schedule and want drafts that sound like them.
+
+## Pricing
+
+- Free: $0/month, 5 generations per month.
+- Starter: $19/month ($190/year), 50 generations per month, blog and book generation.
+- Pro: $49/month ($490/year), 200 generations per month, brand voice training and bulk generation.
+
+## Links
+
+- [Home](https://blog-ai.vivancedata.com/)
+- [Pricing](https://blog-ai.vivancedata.com/pricing)
+- [AI writing tools](https://blog-ai.vivancedata.com/tools)
+- [Tool directory](https://blog-ai.vivancedata.com/tool-directory)
+- [Blog](https://blog-ai.vivancedata.com/blog)
+- [Source code](https://github.com/gr8monk3ys/blog-AI)
+
+Made by Lorenzo Scaturchio (https://lscaturchio.xyz), published by VivanceData (https://vivancedata.com).
