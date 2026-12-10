@@ -222,6 +222,25 @@ jobs:
       - name: Run E2E tests with coverage gate
         run: bun run verify:e2e
 
+      # A real Clerk session against the blog-ai development instance. The secret is
+      # absent on fork and Dependabot PRs, so the journey is skipped there, with a notice.
+      # The publishable key is public by design (it ships to every browser).
+      - name: Signed-in journey (Clerk development instance)
+        working-directory: apps/web
+        env:
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_TESTING_SECRET_KEY }}
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_d29ya2luZy1vcG9zc3VtLTM1MzEuY2xlcmsuYWNjb3VudHMuZGV2JA
+        run: |
+          if [ -z "$CLERK_SECRET_KEY" ]; then
+            echo "::notice::CLERK_TESTING_SECRET_KEY is not available here; signed-in journey skipped."
+            exit 0
+          fi
+          case "$CLERK_SECRET_KEY" in
+            sk_test_*) ;;
+            *) echo "::error::CLERK_TESTING_SECRET_KEY must be a development key (sk_test_)."; exit 1 ;;
+          esac
+          bun run test:e2e:signed-in
+
       - name: Upload VERIFY stage counts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

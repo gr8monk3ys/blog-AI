@@ -8,6 +8,8 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   // Directory containing test files
   testDir: './e2e',
+  // Signed-in journeys need Clerk keys and run from playwright.signed-in.config.ts.
+  testIgnore: ['signed-in/**'],
 
   // Run tests within each file in parallel — all specs are stateless smoke tests.
   fullyParallel: true,
