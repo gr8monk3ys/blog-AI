@@ -19,9 +19,13 @@ them every time, not only when one happens to trigger:
   `/impeccable critique` or `/impeccable audit` on it before you're done.
 - **Ponytail** is always on: the simplest code that works, no unrequested
   abstractions or dependencies. Run `ponytail-review` on the diff before
-  opening a PR and cut what the task didn't need.
+  opening a PR and cut what the task didn't need. Simplest correct fix at the
+  root cause, not the smallest diff.
+- **Corrections become checks:** a mistake corrected twice becomes a lint,
+  type or test whose error names the fix; delete the prose once it lands.
+  `scripts/agent_ratchet.py` fails any new suppression or uncited TODO.
 - **Tests:** `./scripts/verify` is the fast gate (`bun run verify` minus the
-  Next.js build: lint, depcruise, design check, types, unit tests with
+  Next.js build: lint, depcruise, design check, ratchet, types, unit tests with
   coverage, the no-DB pytest stages). A hook runs it before a session can
   finish and won't let it end while it fails. Still run `bun run verify` (and
   `verify:e2e` for UI) before a PR, as "Checks" says. Never skip, weaken or
@@ -169,16 +173,9 @@ Cut by `release-please` from the conventional commits on main. Before merging a 
   blocks in `apps/web/app/globals.css` (`inline` so `hsl(var(--x))` resolves per element and
   `.dark` works; never define `--spacing-*` there, it shadows `max-w-*`), custom classes that
   take variants are `@utility`, and `apps/web/tests/lib/tailwind-v4-renames.test.ts` rejects
-  v3-only spellings (`outline-none`, `bg-gradient-to-*`, `flex-shrink-0`, `*-opacity-*`).
-- The raw Tailwind hues the pages still use (`gray-*`, `amber-*`, …) are off-system. They compile
-  from a transitional `@theme inline` block in `globals.css` labelled "retired" and are counted
-  by the `LEGACY` ratchet in `scripts/check-design-system.mjs`, whose counts may only fall:
-  `bun run design:check` fails CI if a PR adds one. Move a call site onto the tokens
-  (`text-foreground`, `text-muted-foreground`, `bg-card`, `border-border`, `text-primary`,
-  `text-success|warning|info|destructive`) and lower the baseline in the same PR; delete the
-  block and the shims (`glass-*`, `card-surface`, `page-gradient`, `hero-rise*`) when they hit
-  zero. Genuine exceptions go in the script's `ALLOWLIST` with a reason, never into a looser
-  regex.
+  v3-only spellings.
+- Off-system Tailwind hues (`gray-*`, `amber-*`, …) are counted by the `LEGACY` ratchet in
+  `scripts/check-design-system.mjs`; `bun run design:check` names the fix when one is added.
 - `apps/web/tests/lib/design-tokens.test.ts` measures every text/ground token pair in both
   themes against 4.5:1; change a triplet and the test tells you what it broke. The brand assets
   are committed output of `bun run brand:generate` — edit `scripts/generate-brand.mjs` (and the
