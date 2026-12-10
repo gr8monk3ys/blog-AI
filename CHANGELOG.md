@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/gr8monk3ys/blog-ai/compare/v1.1.1...v1.1.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **web:** stop advertising research, fact-checking and images the API can't do ([#290](https://github.com/gr8monk3ys/blog-ai/issues/290)) ([ede7d81](https://github.com/gr8monk3ys/blog-ai/commit/ede7d819d3aa95cba741f67ee946dd90f1efd067))
+
 ## [1.1.1](https://github.com/gr8monk3ys/blog-ai/compare/v1.1.0...v1.1.1) (2026-12-08)
 
 
