@@ -9,6 +9,7 @@ bun install --frozen-lockfile
 bun run lint
 bun run depcruise
 bun run design:check
+bun run ratchet
 bun run type-check
 bun run test:coverage
 bun run verify:api

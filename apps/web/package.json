@@ -1,6 +1,6 @@
 {
   "name": "@blog-ai/web",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "private": true,
   "packageManager": "bun@1.4.3",
   "scripts": {
@@ -51,25 +51,25 @@
     "@clerk/testing": "2.3.10",
     "@eslint/js": "^10.0.1",
     "@next/bundle-analyzer": "16.4.6",
-    "@playwright/test": "^1.58.2",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@total-typescript/shoehorn": "^0.1.2",
     "@types/node": "^26",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.1",
-    "@vitest/coverage-v8": "^5.0.1",
-    "eslint": "^10.10.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.4.6",
     "eslint-plugin-react-hooks": "^7.0.1",
-    "globals": "^17.4.0",
+    "globals": "^17.15.0",
     "jsdom": "^31.0.1",
     "opentype.js": "^2.0.0",
     "png-to-ico": "^3.0.2",
     "typescript": "^6",
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.2"
   }
 }
