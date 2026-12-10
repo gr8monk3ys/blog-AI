@@ -9,6 +9,6 @@ describe('anti-slop/no-restating-comment', () => {
 
   it('keeps a comment that adds a reason, and tool directives', () => {
     expect(restates(' Safari drops the cookie without this', 'res.cookies.set(name, value);')).toBe(false);
-    expect(restates(' eslint-disable-next-line no-console', 'console.log(eslint, disable, next, line, no);')).toBe(false);
+    expect(restates(' eslint-enable no-console', 'console.log(eslint, enable, no);')).toBe(false);
   });
 });

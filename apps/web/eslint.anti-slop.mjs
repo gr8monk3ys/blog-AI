@@ -6,7 +6,8 @@ const STOPWORDS = new Set(
     ' ',
   ),
 );
-const DIRECTIVE = /^\s*(?:eslint|ts-|@|istanbul|c8|v8|prettier|biome|webpack|#|\/|!|TODO|FIXME|HACK|XXX|SAFETY)/i;
+const DIRECTIVE = /^\s*(?:eslint|ts-|@|istanbul|c8|v8|prettier|biome|webpack|#|\/|!)/i;
+const MARKER = /^\s*[A-Z]{3,}\b/;
 
 const words = (text) =>
   text
@@ -18,7 +19,7 @@ const sameWord = (a, b) => a === b || `${a}s` === b || `${b}s` === a;
 
 /** True when every meaningful word of the comment already appears in the code line below it. */
 export function restates(comment, codeLine) {
-  if (DIRECTIVE.test(comment)) return false;
+  if (DIRECTIVE.test(comment) || MARKER.test(comment)) return false;
   const said = words(comment).filter((word) => !STOPWORDS.has(word));
   if (said.length === 0) return false;
   const code = words(codeLine);
