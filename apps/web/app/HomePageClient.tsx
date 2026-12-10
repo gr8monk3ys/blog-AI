@@ -8,6 +8,7 @@ import { buttonVariants } from '../components/ui/Button'
 import { useAuth } from '../lib/clerk-ui'
 import { withoutUnavailableFeatures } from './pricing/tiers'
 import {
+  advertised,
   FEATURES,
   STEPS,
   PRICING_TIERS,
@@ -105,10 +106,10 @@ export default function Home(): React.ReactElement {
             The Core System for Repeatable Content Production
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Focus on the workflows that actually drive upgrades: brand voice, SEO drafting, bulk
-            generation, and built-in research.
+            Focus on the workflows that actually drive upgrades: brand voice, SEO drafting, and
+            bulk generation.
           </p>
-          <NumberedRows items={FEATURES} />
+          <NumberedRows items={advertised(FEATURES)} />
         </section>
 
         <hr className="gallery-rule" />
@@ -178,7 +179,7 @@ export default function Home(): React.ReactElement {
             Each upgrade tier unlocks tools that directly reduce your content production time.
           </p>
           <ul className="mt-10 divide-y divide-border border-y border-border">
-            {CAPABILITIES.map((cap) => (
+            {advertised(CAPABILITIES).map((cap) => (
               <li key={cap.title} className="grid gap-2 py-5 sm:grid-cols-[7rem_1fr] sm:gap-8 sm:py-6">
                 <span className="label-mono pt-1.5">{cap.tier}</span>
                 <div className="min-w-0">

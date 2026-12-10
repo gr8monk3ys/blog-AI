@@ -5,12 +5,19 @@
 // (DESIGN.md → Components → Cards / Rows), so the entries carry no icons.
 
 import type { ToolCategory } from '../../types/tools'
+import { features, type FeatureName } from '../../lib/features'
 import { RESEARCH_MODE_FEATURE } from '../pricing/tiers'
+
+/** Entries whose `feature` flag is off are not advertised (see lib/features.ts). */
+export function advertised<T extends { feature?: FeatureName }>(items: T[]): T[] {
+  return items.filter((item) => !item.feature || features[item.feature])
+}
 
 export interface Feature {
   number: string
   title: string
   description: string
+  feature?: FeatureName
 }
 
 export const FEATURES: Feature[] = [
@@ -35,6 +42,7 @@ export const FEATURES: Feature[] = [
   {
     number: '04',
     title: 'Research & Fact-Checking',
+    feature: 'webResearch',
     description:
       'Drafts pull from live web sources via SerpAPI, Tavily, and Metaphor. Claims are extracted and cross-referenced automatically so you publish with confidence scores, not guesswork.',
   },
@@ -119,11 +127,9 @@ export const PRICING_TIERS: PricingTier[] = [
     features: [
       'Everything in Starter',
       '200 generations per month',
+      'All content types',
       'Brand voice training',
       'Bulk generation',
-      'AI image generation',
-      'Fact-checking',
-      'Webhooks & integrations',
       'Priority support',
     ],
     cta: 'Choose Pro',
@@ -140,7 +146,7 @@ export interface Stat {
 /** The trust line under the masthead, set as one row of wall labels. */
 export const SOCIAL_STATS: Stat[] = [
   { value: '29+', label: 'AI writing tools and templates' },
-  { value: '3', label: 'AI providers (GPT-4, Claude, Gemini)' },
+  { value: '2', label: 'AI providers (OpenAI, Anthropic)' },
   { value: 'bulk', label: 'CSV-powered batch generation' },
   { value: 'brand', label: 'voice training with scoring' },
 ]
@@ -166,9 +172,20 @@ export interface Capability {
   title: string
   description: string
   tier: 'Starter+' | 'Pro'
+  feature?: FeatureName
 }
 
 export const CAPABILITIES: Capability[] = [
+  {
+    title: 'Brand Voice Training',
+    description: 'Train on your own samples, then score every draft against the voice you saved.',
+    tier: 'Pro',
+  },
+  {
+    title: 'Bulk Generation',
+    description: 'Upload a CSV of topics and produce a batch of drafts in one run.',
+    tier: 'Pro',
+  },
   {
     title: 'Book Generation',
     description: 'Full chapter-by-chapter book drafts with structured outlines and section hierarchy.',
@@ -178,25 +195,23 @@ export const CAPABILITIES: Capability[] = [
     title: 'AI Image Generation',
     description: 'DALL-E 3 and Stability AI illustrations generated alongside your content.',
     tier: 'Pro',
+    feature: 'imageGeneration',
   },
   {
     title: 'Live Web Research',
     description: 'SerpAPI, Tavily AI, and Metaphor search integrated into the drafting pipeline.',
     tier: 'Starter+',
+    feature: 'webResearch',
   },
   {
     title: 'Fact-Checking',
     description: 'Claims extracted and cross-referenced against sources with confidence scores.',
     tier: 'Pro',
+    feature: 'webResearch',
   },
   {
     title: 'Export & Publish',
     description: 'JSON, CSV, Markdown, and ZIP exports for any publishing workflow.',
     tier: 'Starter+',
-  },
-  {
-    title: 'Webhooks & Integrations',
-    description: 'Zapier-compatible webhooks with HMAC signing for content pipeline automation.',
-    tier: 'Pro',
   },
 ]

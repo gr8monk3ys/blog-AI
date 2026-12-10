@@ -69,7 +69,7 @@ export default function SiteFooter(): React.ReactElement {
         <hr className="gallery-rule" />
         <div className="flex flex-col gap-2 py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>&copy; {new Date().getFullYear()} Blog AI. All rights reserved.</p>
-          <p>Powered by GPT-4, Claude &amp; Gemini</p>
+          <p>Powered by OpenAI &amp; Anthropic models</p>
         </div>
       </div>
     </footer>
