@@ -167,8 +167,9 @@ Cut by `release-please` from the conventional commits on main. Before merging a 
   the best-practices score for reasons unrelated to the change under test.
 - Python style: ruff + ruff-format (line length 88, `py312`), enforced by `.pre-commit-config.yaml`.
   The old black/isort config is gone; do not reintroduce it.
-- Dependabot ignores TypeScript ≥ 7 (no JS compiler API for typescript-eslint); see
-  `.github/dependabot.yml` before "fixing" that.
+- Renovate opens the version-update PRs (`renovate.json`; Dependabot's are off, its security
+  updates stay on). Both ignore TypeScript ≥ 7 (no JS compiler API for typescript-eslint); see
+  `renovate.json` and `.github/dependabot.yml` before "fixing" that.
 - Tailwind is v4 and CSS-first: there is no `tailwind.config.js`. Tokens live in `@theme inline`
   blocks in `apps/web/app/globals.css` (`inline` so `hsl(var(--x))` resolves per element and
   `.dark` works; never define `--spacing-*` there, it shadows `max-w-*`), custom classes that
