@@ -4,6 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import globals from 'globals'
+import antiSlop from './eslint.anti-slop.mjs'
 
 const COMMON_IGNORES = [
   '.next/**',
@@ -90,4 +91,6 @@ export default [
       'react-hooks/static-components': 'off',
     },
   },
+
+  ...antiSlop,
 ]
