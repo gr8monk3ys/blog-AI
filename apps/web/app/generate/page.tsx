@@ -6,7 +6,7 @@ import GeneratePageClient from './GeneratePageClient'
 export const metadata: Metadata = {
   title: 'Generate Content',
   description:
-    'Generate brand-consistent blog posts with AI-powered research, fact-checking, and SEO optimization.',
+    'Generate brand-consistent, SEO-structured blog posts in your own voice.',
 }
 
 export default async function GeneratePage() {

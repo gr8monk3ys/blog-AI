@@ -124,3 +124,33 @@ describe('HomePageClient plans ledger', () => {
     expect(screen.getByText('Research mode')).toBeInTheDocument()
   })
 })
+
+describe('HomePageClient capability claims', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('hides research, fact-checking and images while their flags are off', () => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_WEB_RESEARCH', '')
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_IMAGE_GENERATION', '')
+    renderHome()
+    expect(screen.queryByText(/SerpAPI/)).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Live Web Research' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Fact-Checking' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'AI Image Generation' })).toBeNull()
+  })
+
+  it('advertises research and fact-checking once web research is on', () => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_WEB_RESEARCH', 'true')
+    renderHome()
+    expect(screen.getByRole('heading', { name: 'Live Web Research' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Fact-Checking' })).toBeInTheDocument()
+  })
+
+  it('does not sell Pro extras that /pricing does not list', () => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_IMAGE_GENERATION', 'true')
+    renderHome()
+    expect(screen.queryByText('AI image generation')).toBeNull()
+    expect(screen.queryByText(/webhooks/i)).toBeNull()
+  })
+})
