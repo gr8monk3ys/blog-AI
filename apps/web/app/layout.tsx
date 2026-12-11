@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import DeferredAnalytics from '../components/DeferredAnalytics'
-import { fontBody, fontDisplay, fontMono } from '../lib/fonts'
+import { fontBody, fontDisplay, fontMargin, fontMono, fontProof } from '../lib/fonts'
 import { Providers } from './providers'
 import { ClerkProvider } from '../lib/clerk-ui'
 import getBaseUrl from '../lib/site-url'
@@ -76,8 +76,12 @@ export default async function RootLayout({
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       {/* The three voices as CSS variables (lib/fonts.ts); globals.css gives
-          body the body face and headings the display face. */}
-      <body className={`${fontBody.variable} ${fontDisplay.variable} ${fontMono.variable}`}>
+          body the body face and headings the display face. The proof and
+          margin faces belong to the home page's proofing desk and the
+          wordmark. */}
+      <body
+        className={`${fontBody.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontProof.variable} ${fontMargin.variable}`}
+      >
         <a
           href="#main-content"
           className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-100 focus-visible:rounded-lg focus-visible:bg-primary focus-visible:px-4 focus-visible:py-2 focus-visible:text-primary-foreground"

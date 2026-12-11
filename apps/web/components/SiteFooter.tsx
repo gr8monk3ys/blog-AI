@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Logo } from './brand/Logo'
+import { Wordmark } from './brand/Wordmark'
 
 const FOOTER_LINKS = {
   Product: [
@@ -21,24 +21,26 @@ const FOOTER_LINKS = {
 }
 
 const footerLink =
-  'ink-underline text-sm text-foreground/80 transition-colors hover:text-primary'
+  'ink-underline text-sm text-foreground/80 transition-colors hover:text-mark'
 
 /**
  * The colophon (DESIGN.md → Components → Navigation → Footer): a 60% hairline
- * above, a `1.1fr / 2fr` editorial split, column heads as wall labels, links
- * in the body sans that take the ink underline, and a hairline before the
- * legal line. Flat paper; no fill change.
+ * above, a `1.1fr / 2fr` editorial split, the typeset wordmark (DESIGN.md →
+ * Proposal: The Proofing Desk), column heads in sentence case, links in the
+ * body sans that take the ink underline, and a hairline before the legal
+ * line. Flat paper; no fill change.
  */
 export default function SiteFooter(): React.ReactElement {
   return (
     <footer className="border-t border-border/60">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_2fr] md:gap-16 md:py-16 lg:px-8">
         <div className="max-w-sm">
-          <Link href="/" className="inline-flex items-center">
-            <Logo size={16} />
+          <Link href="/" className="inline-flex items-center py-1">
+            <Wordmark className="text-[1.3rem]" />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            AI-powered content generation for blogs, marketing, and more.
+            Brand-voice drafting for small marketing teams: SEO posts written the way you
+            already write.
           </p>
         </div>
 
@@ -47,7 +49,7 @@ export default function SiteFooter(): React.ReactElement {
             const id = `footer-${heading.toLowerCase()}-heading`
             return (
               <nav key={heading} aria-labelledby={id}>
-                <p id={id} className="label-mono">
+                <p id={id} className="text-sm font-semibold text-foreground">
                   {heading}
                 </p>
                 <ul className="mt-4 flex flex-col items-start gap-3">
@@ -69,7 +71,7 @@ export default function SiteFooter(): React.ReactElement {
         <hr className="gallery-rule" />
         <div className="flex flex-col gap-2 py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>&copy; {new Date().getFullYear()} Blog AI. All rights reserved.</p>
-          <p>Powered by OpenAI &amp; Anthropic models</p>
+          <p>Drafts with Claude by default, or OpenAI if you prefer.</p>
         </div>
       </div>
     </footer>

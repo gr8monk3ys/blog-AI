@@ -348,6 +348,31 @@ Under `prefers-reduced-motion` every animation and transition collapses to `0.01
 - **Don't** define `--spacing-xs..4xl` tokens in `@theme`; in Tailwind v4 they shadow the `max-w-*` container scale and collapse layouts.
 - **Don't** animate content in, and don't ship a skeleton that a reader without JavaScript would keep.
 
+## Proposal: The Proofing Desk (home page)
+
+A proposed identity for the public landing page, scoped so the signed-in app keeps the notebook above. It exists because the home page wore the same stationery as five sibling sites (warm paper, heavy serif, mono eyebrow, pill buttons) while selling writing that sounds like one specific brand. If it is adopted, this section replaces the Overview; if not, the PR that added it is closed and this section goes with it.
+
+**North star:** an editor's proofing desk. The hero shows the product: a brand-voice sample beside a generated draft marked up against it, with the voice-match score the app really reports (tone, vocabulary, style, weighted as `apps/api/src/brand/scorer.py` weighs them). It is labelled as an example on the sheet and in its caption.
+
+**Scope.** `.proof-desk` (the wrapper in `app/HomePageClient.tsx`) switches the whole document to the desk's tokens through `:root:has(.proof-desk)` in `globals.css`, and hides the paper grain. Every other route renders unchanged. The header and footer carry the new wordmark everywhere; on the home page they also take the desk's colours.
+
+**Colours** (measured by `tests/lib/design-tokens.test.ts`, both themes):
+
+- **Desk** `#f5f7fa` (`216 33% 97%`), the page. Cool off-white, never warm.
+- **Proof sheet** `#ffffff`, the exhibit and the pricing ledger.
+- **Ink** `#121317` (`225 12% 8%`), text and the one filled button.
+- **Graphite** `#4e545f` (`218 10% 34%`), secondary text; 7.1:1 on the desk.
+- **Rule** `#d0d5dd` (`216 16% 84%`), hairlines.
+- **Correction pencil** `#b41823` (`356 76% 40%`; `--mark`), proofreader red: cuts, insertions, margin notes, the wordmark's caret, link hover. 6.3:1 on the desk. At night `#f67981` on `#121317`.
+
+Outside the desk `--mark` equals `--primary` (Iron Gall), so `text-mark` is safe on any page.
+
+**Type.** Schibsted Grotesk (variable, `--font-proof`), a newsroom grotesk drawn for Schibsted's papers, sets display and body on the desk, headlines at 800 with tight tracking and in sentence case. Newsreader italic (`--font-margin`) is the editor's pencil: margin notes, insertions, the "Example proof" slug and the one "Most teams pick this" note, always in the correction pencil. No monospace, no uppercase labels, no eyebrow above a heading.
+
+**Wordmark.** "Blog AI" typeset live in Schibsted Grotesk 800 with a caret in the correction pencil under the space, the proofreader's sign for "insert here" (`components/brand/Wordmark.tsx`, `wordmark` utility). It replaces the pilcrow plate in the header and footer; the favicons and static lockups follow only if the proposal is adopted.
+
+**Layout.** The hero is a split: the headline on the left, the subhead and actions on the right, aligned to the headline's last line, so the right half is never empty; the exhibit runs the full width under both (voice sample, draft, margin notes in three columns at desktop, stacked on a phone). Plain benefits sit under a 2px ink rule where the spec-sheet strip was. Buttons are square-cornered (2px), never pills.
+
 ## Enforcement
 
 Seven of the rules above are machine-checked, so breaking them fails the build the way a type error does. `scripts/check-design-system.mjs` runs in CI (`Frontend Checks` → `Design check`, right after Lint); run it locally with:

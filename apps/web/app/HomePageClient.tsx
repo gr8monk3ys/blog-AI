@@ -4,27 +4,37 @@ import Link from 'next/link'
 import { CheckIcon } from '@heroicons/react/24/outline'
 import SiteHeader from '../components/SiteHeader'
 import SiteFooter from '../components/SiteFooter'
-import { buttonVariants } from '../components/ui/Button'
 import { useAuth } from '../lib/clerk-ui'
 import { withoutUnavailableFeatures } from './pricing/tiers'
+import ProofExhibit from './_home/ProofExhibit'
 import {
   advertised,
-  FEATURES,
+  BENEFITS,
   STEPS,
   PRICING_TIERS,
-  SOCIAL_STATS,
   TOOL_CATEGORY_LINKS,
   CAPABILITIES,
 } from './_home/data'
 
-// The home page on the notebook (DESIGN.md → Layout, → Components). One
-// centred column on open paper; sections divided by a full-width hairline,
-// never a background change; every section introduced by a wall label; lists
-// as hairline-divided rows with a mono label in the margin; the pricing teaser
-// as a ledger on tinted paper. Nothing animates itself in: the first paint is
-// the final paint.
+// The home page as a proofing desk (DESIGN.md → Proposal: The Proofing Desk).
+// The `proof-desk` wrapper switches the whole document to the desk's tokens:
+// cool off-white, black ink, one correction pencil. The hero shows the
+// product (a voice sample beside a draft marked up against it); everything
+// under it stays quiet so that exhibit is the one loud thing. Nothing
+// animates itself in: the first paint is the final paint.
 
-const labelLink = 'label-mono label-link ink-underline transition-colors hover:text-primary'
+const primaryButton = 'cta-primary h-12 rounded-xs px-7 text-base font-semibold'
+const secondaryButton = 'cta-secondary h-12 rounded-xs px-7 text-base'
+const textLink =
+  'font-medium underline decoration-border decoration-2 underline-offset-4 transition-colors hover:text-mark hover:decoration-mark'
+const section = 'mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24'
+const sectionTitle = 'text-[clamp(1.75rem,3.4vw,2.6rem)] text-balance'
+const lead = 'mt-4 max-w-[60ch] text-lg leading-relaxed text-muted-foreground text-pretty'
+
+interface Cta {
+  href: string
+  label: string
+}
 
 export default function Home(): React.ReactElement {
   const isClerkConfigured = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
@@ -39,290 +49,247 @@ export default function Home(): React.ReactElement {
   const showSignedInCta = isClerkConfigured && isLoaded && isSignedIn
   const startFreeHref = isClerkConfigured ? '/sign-up' : '/auth'
 
-  const primaryCta = showSignedInCta
-    ? { href: '/generate', label: 'Start Generating' }
-    : { href: startFreeHref, label: 'Start Free' }
-  const secondaryCta = showSignedInCta
-    ? { href: '/brand', label: 'Open Brand Voice' }
-    : { href: '/pricing', label: 'View Plans' }
+  const primaryCta: Cta = showSignedInCta
+    ? { href: '/generate', label: 'Start generating' }
+    : { href: startFreeHref, label: 'Start free' }
+  const secondaryCta: Cta = showSignedInCta
+    ? { href: '/brand', label: 'Open brand voice' }
+    : { href: '/pricing', label: 'View plans' }
 
   return (
-    <>
+    <div className="proof-desk">
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="min-h-screen">
-        {/* ------------------------------------------------------------- */}
-        {/* Masthead                                                      */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 md:pb-20 md:pt-20 lg:px-8 lg:pb-24 lg:pt-24">
-          <p className="label-mono">AI writing tools · Brand voice training</p>
-
-          {/* The h1 is the LCP element and paints in the server HTML. */}
-          <h1 className="text-display mt-6 max-w-4xl">
-            Brand-Consistent AI Content For{' '}
-            <span className="text-primary">Lean Marketing Teams</span>
-          </h1>
-
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Train your voice once, run repeatable SEO content workflows, and generate
-            publish-ready drafts faster without sounding generic.
-          </p>
-
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href={primaryCta.href} className={buttonVariants({ size: 'lg' })}>
-              {primaryCta.label}
-            </Link>
-            <Link
-              href={secondaryCta.href}
-              className={buttonVariants({ variant: 'outline', size: 'lg' })}
-            >
-              {secondaryCta.label}
-            </Link>
-          </div>
-
-          <p className="mt-5 text-sm text-muted-foreground">
-            No credit card required. Start free, then upgrade when you need bulk and brand
-            controls.
-          </p>
-
-          {/* The old stat band, as one row of wall labels: the figures are
-              catalogue entries, not a display. */}
-          <ul className="label-mono mt-14 flex flex-wrap gap-x-6 gap-y-2 border-t border-border/60 pt-6 md:mt-20">
-            {SOCIAL_STATS.map((stat) => (
-              <li key={stat.label}>
-                <span className="text-foreground">{stat.value}</span> {stat.label}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <hr className="gallery-rule" />
-
-        {/* ------------------------------------------------------------- */}
-        {/* The core system                                               */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-          <p className="label-mono">The core system</p>
-          <h2 className="text-section-title mt-3 max-w-2xl">
-            The Core System for Repeatable Content Production
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Focus on the workflows that actually drive upgrades: brand voice, SEO drafting, and
-            bulk generation.
-          </p>
-          <NumberedRows items={advertised(FEATURES)} />
-        </section>
-
-        <hr className="gallery-rule" />
-
-        {/* ------------------------------------------------------------- */}
-        {/* Every content type                                            */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-          <p className="label-mono">Every content type</p>
-          <h2 className="text-section-title mt-3 max-w-2xl">Every Content Type Your Team Needs</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Specialized tools across 8 categories — not one generic prompt box.
-          </p>
-
-          {/* Tag lists are not chips (DESIGN.md → Chips): wall-label links. */}
-          <nav
-            className="mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-y border-border/60 py-5"
-            aria-label="Browse tools by category"
-          >
-            <span className="label-mono">Browse</span>
-            {TOOL_CATEGORY_LINKS.map((category) => (
-              <Link
-                key={category.key}
-                href={`/tools/category/${category.key}`}
-                className={labelLink}
-              >
-                {category.label}
-              </Link>
-            ))}
-          </nav>
-
-          <p className="mt-8">
-            <Link href="/tool-directory" className={labelLink}>
-              Browse the Full Directory →
-            </Link>
-          </p>
-        </section>
-
-        <hr className="gallery-rule" />
-
-        {/* ------------------------------------------------------------- */}
-        {/* How it works                                                  */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-          <p className="label-mono">How it works</p>
-          <h2 className="text-section-title mt-3 max-w-2xl">
-            Three Steps to a Content Engine Your Team Can Reuse
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Stop restarting from prompts and pasting between tools. Save your standards, run the
-            workflow, and publish with less cleanup.
-          </p>
-          <NumberedRows as="ol" items={STEPS} />
-        </section>
-
-        <hr className="gallery-rule" />
-
-        {/* ------------------------------------------------------------- */}
-        {/* Premium capabilities                                          */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-          <p className="label-mono">Premium capabilities</p>
-          <h2 className="text-section-title mt-3 max-w-2xl">
-            Premium Capabilities That Pay for Themselves
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Each upgrade tier unlocks tools that directly reduce your content production time.
-          </p>
-          <ul className="mt-10 divide-y divide-border border-y border-border">
-            {advertised(CAPABILITIES).map((cap) => (
-              <li key={cap.title} className="grid gap-2 py-5 sm:grid-cols-[7rem_1fr] sm:gap-8 sm:py-6">
-                <span className="label-mono pt-1.5">{cap.tier}</span>
-                <div className="min-w-0">
-                  <h3 className="text-card-title">{cap.title}</h3>
-                  <p className="mt-1.5 max-w-2xl leading-relaxed text-muted-foreground">
-                    {cap.description}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <hr className="gallery-rule" />
-
-        {/* ------------------------------------------------------------- */}
-        {/* Plans: the ledger                                             */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-          <p className="label-mono">Plans</p>
-          <h2 className="text-section-title mt-3 max-w-2xl">Plans That Grow with You</h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground text-pretty">
-            Start with the core workflow, then move up when you need more volume, brand controls,
-            and bulk production.
-          </p>
-
-          <PricingLedger />
-
-          <p className="mt-8">
-            <Link href="/pricing" className={labelLink}>
-              Compare All Features in Detail →
-            </Link>
-          </p>
-        </section>
-
-        <hr className="gallery-rule" />
-
-        {/* ------------------------------------------------------------- */}
-        {/* Final CTA                                                     */}
-        {/* ------------------------------------------------------------- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24">
-          <div className="max-w-2xl">
-            <p className="label-mono">Get started</p>
-            <h2 className="text-section-title mt-3">
-              Build a Workflow Your Team Will Actually Reuse
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground text-pretty">
-              Use Blog AI when prompt-by-prompt writing stops scaling and you need faster, more
-              consistent SEO content production.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link href={primaryCta.href} className={buttonVariants({ size: 'lg' })}>
-                {primaryCta.label}
-              </Link>
-              <Link href="/brand" prefetch={false} className={labelLink}>
-                See Brand Voice
-              </Link>
-            </div>
-          </div>
-        </section>
+        <Hero primary={primaryCta} secondary={secondaryCta} />
+        <Rule />
+        <HowItWorks />
+        <Rule />
+        <ToolTypes />
+        <Rule />
+        <Capabilities />
+        <Rule />
+        <Plans />
+        <ClosingCta primary={primaryCta} />
       </main>
       <SiteFooter />
-    </>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Section components
-// ---------------------------------------------------------------------------
-
-/**
- * A numbered row list (DESIGN.md → Components → Cards / Rows): a mono numeral
- * in the margin, a Fraunces title, a muted description, hairlines between.
- * The features and the steps share it so they read as the same device.
- */
-function NumberedRows({
-  items,
-  as: Tag = 'ul',
-}: {
-  items: ReadonlyArray<{ number: string; title: string; description: string }>
-  as?: 'ul' | 'ol'
-}): React.ReactElement {
-  return (
-    <Tag className="mt-10 divide-y divide-border border-y border-border">
-      {items.map((item) => (
-        <li key={item.number} className="grid gap-3 py-6 sm:grid-cols-[5rem_1fr] sm:gap-8 sm:py-8">
-          <span className="label-mono pt-1.5" aria-hidden="true">
-            {item.number}
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-card-title">{item.title}</h3>
-            <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">
-              {item.description}
-            </p>
-          </div>
-        </li>
-      ))}
-    </Tag>
-  )
-}
-
-/**
- * The pricing teaser as a ledger: three columns on tinted paper divided by
- * hairlines, the price in mono tabular, features as hairline rows with the
- * check in ink. The masthead holds this view's one primary button, so every
- * plan's action here is the secondary shape.
- */
-function PricingLedger(): React.ReactElement {
-  return (
-    <div className="mt-12 grid divide-y divide-border/70 border border-border/70 bg-muted/55 md:grid-cols-3 md:divide-x md:divide-y-0">
-      {PRICING_TIERS.map((tier, index) => (
-        <div key={tier.name} className="flex flex-col p-6 sm:p-8">
-          <p className="label-mono">
-            {String(index + 1).padStart(2, '0')}
-            {tier.highlighted ? ' · Most popular' : ''}
-          </p>
-          <h3 className="text-card-title mt-3">{tier.name}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tier.description}</p>
-
-          <p className="mt-6 flex items-baseline gap-2">
-            <span className="text-section-title font-mono font-medium tabular-nums tracking-tight">
-              {tier.price}
-            </span>
-            <span className="label-mono">{tier.period}</span>
-          </p>
-
-          <ul className="mt-8 grow divide-y divide-border/70 border-y border-border/70" role="list">
-            {withoutUnavailableFeatures(tier.features).map((feature) => (
-              <li key={feature} className="flex items-start gap-3 py-3 text-sm">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            href={tier.href}
-            className={buttonVariants({ variant: 'outline', className: 'mt-8 w-full' })}
-          >
-            {tier.cta}
-          </Link>
-        </div>
-      ))}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Sections
+// ---------------------------------------------------------------------------
+
+/** A hairline between sections, held to the content column's padding. */
+function Rule(): React.ReactElement {
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <hr className="gallery-rule" />
+    </div>
+  )
+}
+
+function Hero({ primary, secondary }: { primary: Cta; secondary: Cta }): React.ReactElement {
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 md:pb-20 lg:px-8 lg:pt-16">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+        {/* The h1 is the LCP element and paints in the server HTML. */}
+        <h1 className="text-[clamp(2.6rem,6.4vw,5.4rem)] font-extrabold leading-[0.97] tracking-[-0.04em]">
+          Drafts your editor doesn&rsquo;t have to rewrite.
+        </h1>
+        <div className="lg:pb-2">
+          <p className="max-w-[36rem] text-lg leading-relaxed text-muted-foreground text-pretty">
+            Blog AI learns your brand&rsquo;s voice from writing you&rsquo;ve already published,
+            drafts SEO posts in it, and scores every draft against it. Review becomes a
+            read-through, not a rewrite.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href={primary.href} className={primaryButton}>
+              {primary.label}
+            </Link>
+            <Link href={secondary.href} className={secondaryButton}>
+              {secondary.label}
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            The free plan needs no credit card. Voice training and scoring come with Pro.
+          </p>
+        </div>
+      </div>
+
+      <ProofExhibit className="mt-12 lg:mt-16" />
+
+      <dl className="mt-14 grid gap-x-10 gap-y-7 border-t-2 border-foreground pt-8 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+        {advertised(BENEFITS).map((benefit) => (
+          <div key={benefit.title}>
+            <dt className="font-semibold">{benefit.title}</dt>
+            <dd className="mt-1.5 leading-relaxed text-muted-foreground">{benefit.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function HowItWorks(): React.ReactElement {
+  return (
+    <section className={section}>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
+          <h2 className={sectionTitle}>From your best writing to a draft you can publish</h2>
+          <p className={lead}>
+            Save your standards once. Every draft after that starts from them instead of a blank
+            prompt.
+          </p>
+        </div>
+        <ol className="divide-y divide-border border-y border-border">
+          {STEPS.map((step) => (
+            <li key={step.number} className="grid grid-cols-[3rem_1fr] gap-4 py-6 sm:py-7">
+              <span aria-hidden="true" className="text-3xl font-extrabold leading-none tabular-nums">
+                {step.number}
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-xl">{step.title}</h3>
+                <p className="mt-2 max-w-[60ch] leading-relaxed text-muted-foreground">
+                  {step.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function ToolTypes(): React.ReactElement {
+  return (
+    <section className={section}>
+      <h2 className={sectionTitle}>A tool for each kind of copy</h2>
+      <p className={lead}>
+        Eight categories, from blog posts to video scripts, each with its own templates, rather than
+        one prompt box for everything.
+      </p>
+      <nav className="mt-8 max-w-4xl" aria-label="Browse tools by category">
+        <ul className="flex flex-wrap gap-x-7 gap-y-3 text-lg">
+          {TOOL_CATEGORY_LINKS.map((category) => (
+            <li key={category.key}>
+              <Link href={`/tools/category/${category.key}`} className={textLink}>
+                {category.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p className="mt-10">
+        <Link href="/tool-directory" className={textLink}>
+          Browse the full directory
+        </Link>
+      </p>
+    </section>
+  )
+}
+
+function Capabilities(): React.ReactElement {
+  return (
+    <section className={section}>
+      <h2 className={sectionTitle}>What the paid plans add</h2>
+      <p className={lead}>Each upgrade takes a step out of producing content, not just a limit.</p>
+      <ul className="mt-10 divide-y divide-border border-y border-border">
+        {advertised(CAPABILITIES).map((cap) => (
+          <li key={cap.title} className="grid gap-2 py-5 sm:grid-cols-[8rem_1fr] sm:gap-8 sm:py-6">
+            <span className="pt-1 text-sm font-semibold text-muted-foreground">{cap.tier}</span>
+            <div className="min-w-0">
+              <h3 className="text-xl">{cap.title}</h3>
+              <p className="mt-1.5 max-w-[60ch] leading-relaxed text-muted-foreground">
+                {cap.description}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * The pricing teaser as a ledger on a white proof sheet: three columns divided
+ * by hairlines, the price set large in tabular figures, features as hairline
+ * rows with the check in ink. The hero holds this view's one primary button,
+ * so every plan's action here is the secondary shape.
+ */
+function Plans(): React.ReactElement {
+  return (
+    <section className={section}>
+      <h2 className={sectionTitle}>Plans that grow with you</h2>
+      <p className={lead}>
+        Start with the core workflow, then move up when you need more volume, brand controls and
+        bulk production.
+      </p>
+
+      <div className="mt-12 grid divide-y divide-border border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+        {PRICING_TIERS.map((tier) => (
+          <div key={tier.name} className="flex flex-col p-6 sm:p-8">
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="text-2xl">{tier.name}</h3>
+              {tier.highlighted ? (
+                <span className="font-margin text-lg italic text-mark">Most teams pick this</span>
+              ) : null}
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tier.description}</p>
+
+            <p className="mt-6 flex items-baseline gap-1.5">
+              <span className="text-5xl font-extrabold tracking-tight tabular-nums">{tier.price}</span>
+              <span className="text-sm text-muted-foreground">{tier.period}</span>
+            </p>
+
+            <ul className="mt-8 grow divide-y divide-border border-y border-border" role="list">
+              {withoutUnavailableFeatures(tier.features).map((feature) => (
+                <li key={feature} className="flex items-start gap-3 py-3 text-sm">
+                  <CheckIcon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link href={tier.href} className={`${secondaryButton} mt-8 w-full`}>
+              {tier.cta}
+            </Link>
+          </div>
+        ))}
+      </div>
+
+      <p className="mt-8">
+        <Link href="/pricing" className={textLink}>
+          Compare every feature
+        </Link>
+      </p>
+    </section>
+  )
+}
+
+function ClosingCta({ primary }: { primary: Cta }): React.ReactElement {
+  return (
+    <section className="border-t-2 border-foreground">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:px-8 lg:py-24">
+        <h2 className="text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+          Give your editor a lighter week.
+        </h2>
+        <div>
+          <p className="max-w-[36rem] text-lg leading-relaxed text-muted-foreground text-pretty">
+            Use Blog AI when prompt-by-prompt writing stops scaling and every draft needs the same
+            voice, structure and keywords.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-6">
+            <Link href={primary.href} className={primaryButton}>
+              {primary.label}
+            </Link>
+            <Link href="/brand" prefetch={false} className={textLink}>
+              See how brand voice works
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }

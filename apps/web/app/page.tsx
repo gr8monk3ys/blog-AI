@@ -1,12 +1,21 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import HomePageClient from './HomePageClient'
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Blog AI — Brand-Consistent AI Content',
+    absolute: 'Blog AI — Drafts your editor doesn’t have to rewrite',
   },
   description:
-    'Train your brand voice, run repeatable SEO content workflows, and generate publish-ready drafts faster.',
+    'Blog AI learns your brand’s voice from writing you’ve already published, drafts SEO posts in it, and scores every draft against it.',
+}
+
+// The home page is the proofing desk (DESIGN.md → Proposal), so the browser
+// chrome matches its cool desk rather than the notebook's warm paper.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f5f7fa' },
+    { media: '(prefers-color-scheme: dark)', color: '#121317' },
+  ],
 }
 
 export default function HomePage() {

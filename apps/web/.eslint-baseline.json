@@ -4,6 +4,6 @@
   "anti-slop/no-restating-comment": 67,
   "complexity": 32,
   "max-lines": 5,
-  "max-lines-per-function": 76,
+  "max-lines-per-function": 75,
   "no-restricted-syntax": 41
 }
