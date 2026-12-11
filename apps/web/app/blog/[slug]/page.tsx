@@ -3,6 +3,8 @@ import Link from 'next/link'
 import SiteHeader from '../../../components/SiteHeader'
 import SiteFooter from '../../../components/SiteFooter'
 import { loadBlogPost } from '../../../lib/blog-index'
+import JsonLd from '../../../components/JsonLd'
+import { blogPostingJsonLd } from '../../../lib/structured-data'
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>
@@ -13,9 +15,17 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
   const post = await loadBlogPost(slug)
   if (!post) return {}
 
+  // The layout's title template already appends "| Blog AI".
   return {
-    title: `${post.title} | Blog AI`,
+    title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      type: 'article',
+      title: post.title,
+      description: post.excerpt,
+      publishedTime: post.date,
+    },
   }
 }
 
@@ -32,6 +42,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <>
+      <JsonLd data={blogPostingJsonLd(post)} />
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="min-h-screen">
         <header className="mx-auto max-w-2xl px-4 pb-10 pt-12 sm:px-6 md:pt-16 lg:px-8">

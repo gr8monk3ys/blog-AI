@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'AI Tools',
   description:
     'Browse AI writing tools by category and launch purpose-built workflows for blogs, email, social, and more.',
+  alternates: { canonical: '/tools' },
 }
 
 // Public marketing/SEO page: it is listed in app/sitemap.ts, linked from

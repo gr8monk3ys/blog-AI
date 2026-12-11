@@ -35,8 +35,10 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 
   const categoryInfo = TOOL_CATEGORIES[categoryId]
   return {
-    title: `${categoryInfo.name} Tools | Blog AI`,
+    // The layout's title template already appends "| Blog AI".
+    title: `${categoryInfo.name} Tools`,
     description: `Browse ${categoryInfo.name.toLowerCase()} tools to generate content at scale.`,
+    alternates: { canonical: `/tools/category/${categoryId}` },
   }
 }
 

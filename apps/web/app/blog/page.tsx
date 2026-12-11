@@ -6,6 +6,7 @@ import { loadBlogPosts } from '../../lib/blog-index'
 export const metadata = {
   title: 'Blog',
   description: 'AI content strategy, SEO workflows, and scaling content with tools.',
+  alternates: { canonical: '/blog' },
 }
 
 // The blog index on the notebook: one reading column (42rem), an index header
