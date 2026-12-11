@@ -367,7 +367,7 @@ A proposed identity for the public landing page, scoped so the signed-in app kee
 
 Outside the desk `--mark` equals `--primary` (Iron Gall), so `text-mark` is safe on any page.
 
-**Type.** Schibsted Grotesk (variable, `--font-proof`), a newsroom grotesk drawn for Schibsted's papers, sets display and body on the desk, headlines at 800 with tight tracking and in sentence case. Newsreader italic (`--font-margin`) is the editor's pencil: margin notes, insertions, the "Example proof" slug and the one "Most teams pick this" note, always in the correction pencil. No monospace, no uppercase labels, no eyebrow above a heading.
+**Type.** Schibsted Grotesk (variable, `--font-proof`), a newsroom grotesk drawn for Schibsted's papers, sets display and body on the desk, headlines at 800 with tight tracking and in sentence case. Georgia italic (`--font-margin`, a system face, so no fourth webfont) is the editor's pencil: margin notes, insertions, the "Example proof" slug and the one "Most teams pick this" note, always in the correction pencil. No monospace, no uppercase labels, no eyebrow above a heading.
 
 **Wordmark.** "Blog AI" typeset live in Schibsted Grotesk 800 with a caret in the correction pencil under the space, the proofreader's sign for "insert here" (`components/brand/Wordmark.tsx`, `wordmark` utility). It replaces the pilcrow plate in the header and footer; the favicons and static lockups follow only if the proposal is adopted.
 

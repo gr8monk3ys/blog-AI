@@ -98,7 +98,7 @@ export default function SiteHeader(): React.ReactElement {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-18 items-center justify-between gap-6">
           <Link href="/" className="flex shrink-0 items-center py-2">
-            <Wordmark className="text-[1.4rem]" />
+            <Wordmark />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">

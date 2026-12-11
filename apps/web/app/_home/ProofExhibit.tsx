@@ -49,7 +49,7 @@ function VoiceSample(): React.ReactElement {
     <div className="border-b border-border px-5 py-6 sm:px-6 md:row-span-2 md:border-r md:border-b-0 lg:row-span-1">
       <p className="text-sm font-semibold">Your voice sample</p>
       <p className="mt-0.5 text-sm text-muted-foreground">From the Fernwood Coffee newsletter</p>
-      <blockquote className="mt-4 border-l-2 border-foreground pl-4 text-[1.0625rem] leading-relaxed">
+      <blockquote className="mt-4 border-l-2 border-foreground pl-4 text-base leading-relaxed">
         We roast on Tuesdays and ship on Wednesdays. That&rsquo;s the whole schedule. If a bag
         sits for more than a week, we don&rsquo;t sell it. We drink it.
       </blockquote>
@@ -102,7 +102,7 @@ function MarkedDraft(): React.ReactElement {
         </div>
         <VoiceScore />
       </div>
-      <div className="max-w-[62ch] space-y-4 px-5 py-6 text-[1.0625rem] leading-[1.75] sm:px-6">
+      <div className="max-w-prose space-y-4 px-5 py-6 text-base leading-loose sm:px-6">
         <p>
           We roast every Tuesday and ship <Cut>within the shortest possible timeframe</Cut>{' '}
           <Insert>the next morning</Insert>
@@ -130,7 +130,7 @@ function MarginNotes(): React.ReactElement {
             <span aria-hidden="true" className="pt-0.5 text-sm font-semibold">
               {index + 1}
             </span>
-            <span className="font-margin text-[1.0625rem] italic leading-snug">{note}</span>
+            <span className="font-margin text-base italic leading-snug">{note}</span>
           </li>
         ))}
       </ol>
@@ -154,7 +154,7 @@ export default function ProofExhibit({ className }: { className?: string }): Rea
           <MarginNotes />
         </div>
       </div>
-      <figcaption className="mt-3 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+      <figcaption className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground">
         An illustration written for this page, not a customer&rsquo;s draft. Blog AI scores each
         draft for tone, vocabulary and style and lists what to change; here those suggestions
         are drawn as proof marks.
