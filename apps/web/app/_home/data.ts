@@ -1,8 +1,8 @@
-// Static marketing content for the homepage (features, steps, pricing, trust
-// line, tool categories, capabilities). Extracted from HomePageClient.tsx so
-// the page component stays focused on layout rather than copy. The notebook
-// sets every list as hairline-divided rows with a mono label in the margin
-// (DESIGN.md → Components → Cards / Rows), so the entries carry no icons.
+// Static marketing content for the homepage (benefits, steps, pricing, tool
+// categories, capabilities). Kept out of HomePageClient.tsx so the page
+// component stays focused on layout rather than copy. Copy is sentence case
+// and says only what the app does; flagged capabilities go through
+// `advertised()` so a page never sells what the API will refuse.
 
 import type { ToolCategory } from '../../types/tools'
 import { features, type FeatureName } from '../../lib/features'
@@ -13,38 +13,43 @@ export function advertised<T extends { feature?: FeatureName }>(items: T[]): T[]
   return items.filter((item) => !item.feature || features[item.feature])
 }
 
-export interface Feature {
-  number: string
+export interface Benefit {
   title: string
   description: string
   feature?: FeatureName
 }
 
-export const FEATURES: Feature[] = [
+/**
+ * What the proofing desk promises, in plain words, under the example proof.
+ * It replaces the spec-sheet strip ("2 AI providers", "29+ tools"): each line
+ * says what a team gets, and each is something the app does today.
+ */
+export const BENEFITS: Benefit[] = [
   {
-    number: '01',
-    title: 'Brand Voice Training',
+    title: 'Starts from your voice',
     description:
-      'Turn your best writing into reusable guidance for every draft. Keep tone, vocabulary, and positioning consistent across blogs, landing pages, and campaign copy.',
+      'Every draft is written from the tone, vocabulary and sample copy you saved, not from a blank prompt.',
   },
   {
-    number: '02',
-    title: 'SEO Content Production',
+    title: 'Checks itself against it',
     description:
-      'Generate structured blog posts, landing page copy, and campaign assets with built-in outlines, keyword targeting, and publish-ready formatting.',
+      'Each draft gets a voice-match score for tone, vocabulary and style, with suggestions where it drifts.',
   },
   {
-    number: '03',
-    title: 'Bulk Campaign Workflows',
+    title: 'Ready for search',
     description:
-      'Queue up multiple topics, estimate cost before you run, and produce batches of content for publishing calendars without managing prompts one by one.',
+      'Outlines, keyword targeting and headings come with the draft, so it is structured before anyone edits it.',
   },
   {
-    number: '04',
-    title: 'Research & Fact-Checking',
+    title: 'Sources you can check',
     feature: 'webResearch',
     description:
-      'Drafts pull from live web sources via SerpAPI, Tavily, and Metaphor. Claims are extracted and cross-referenced automatically so you publish with confidence scores, not guesswork.',
+      'Drafts can pull from live web sources, and claims are cross-checked so you see what was verified.',
+  },
+  {
+    title: 'Written by Claude',
+    description:
+      'Claude is the default model. OpenAI is there too, if your team prefers it.',
   },
 ]
 
@@ -56,22 +61,22 @@ export interface Step {
 
 export const STEPS: Step[] = [
   {
-    number: '01',
-    title: 'Capture Your Brand Voice',
+    number: '1',
+    title: 'Save your voice',
     description:
-      'Save your tone, vocabulary, audience, and sample copy so every output starts from your positioning instead of a blank prompt.',
+      'Paste a few pieces you are proud of, plus your audience and the words you avoid. Blog AI turns them into a voice profile.',
   },
   {
-    number: '02',
-    title: 'Run A Repeatable Workflow',
+    number: '2',
+    title: 'Run the workflow',
     description:
-      'Choose a content workflow, add topics and keywords, and generate SEO-ready drafts in bulk when needed.',
+      'Pick a content type, add a topic and a keyword, or upload a CSV of topics to draft a batch in one run.',
   },
   {
-    number: '03',
-    title: 'Review And Publish Faster',
+    number: '3',
+    title: 'Read, then publish',
     description:
-      'Export, edit, and publish with less rewriting because the content already matches your structure, angle, and voice.',
+      'Check the score and the suggestions, make the edits that matter, and export to wherever you publish.',
   },
 ]
 
@@ -98,7 +103,7 @@ export const PRICING_TIERS: PricingTier[] = [
       'Starter SEO workflow access',
       'Standard support',
     ],
-    cta: 'Start Free',
+    cta: 'Start free',
     href: '/sign-up',
     highlighted: false,
   },
@@ -138,34 +143,20 @@ export const PRICING_TIERS: PricingTier[] = [
   },
 ]
 
-export interface Stat {
-  value: string
-  label: string
-}
-
-/** The trust line under the masthead, set as one row of wall labels. */
-export const SOCIAL_STATS: Stat[] = [
-  { value: '29+', label: 'AI writing tools and templates' },
-  { value: '2', label: 'AI providers (OpenAI, Anthropic)' },
-  { value: 'bulk', label: 'CSV-powered batch generation' },
-  { value: 'brand', label: 'voice training with scoring' },
-]
-
 export interface ToolCategoryLink {
   key: ToolCategory
   label: string
 }
 
-/** Tag lists are not chips: one line of wall-label links (DESIGN.md → Chips). */
 export const TOOL_CATEGORY_LINKS: ToolCategoryLink[] = [
-  { key: 'blog', label: 'Blog & Articles' },
-  { key: 'seo', label: 'SEO & Keywords' },
-  { key: 'email', label: 'Email & Outreach' },
-  { key: 'social-media', label: 'Social Media' },
-  { key: 'business', label: 'Business & Strategy' },
-  { key: 'naming', label: 'Naming & Branding' },
-  { key: 'video', label: 'Video Scripts' },
-  { key: 'rewriting', label: 'Rewriting & Editing' },
+  { key: 'blog', label: 'Blog & articles' },
+  { key: 'seo', label: 'SEO & keywords' },
+  { key: 'email', label: 'Email & outreach' },
+  { key: 'social-media', label: 'Social media' },
+  { key: 'business', label: 'Business & strategy' },
+  { key: 'naming', label: 'Naming & branding' },
+  { key: 'video', label: 'Video scripts' },
+  { key: 'rewriting', label: 'Rewriting & editing' },
 ]
 
 export interface Capability {
@@ -177,40 +168,40 @@ export interface Capability {
 
 export const CAPABILITIES: Capability[] = [
   {
-    title: 'Brand Voice Training',
+    title: 'Brand voice training',
     description: 'Train on your own samples, then score every draft against the voice you saved.',
     tier: 'Pro',
   },
   {
-    title: 'Bulk Generation',
+    title: 'Bulk generation',
     description: 'Upload a CSV of topics and produce a batch of drafts in one run.',
     tier: 'Pro',
   },
   {
-    title: 'Book Generation',
+    title: 'Book generation',
     description: 'Full chapter-by-chapter book drafts with structured outlines and section hierarchy.',
     tier: 'Starter+',
   },
   {
-    title: 'AI Image Generation',
+    title: 'Image generation',
     description: 'DALL-E 3 and Stability AI illustrations generated alongside your content.',
     tier: 'Pro',
     feature: 'imageGeneration',
   },
   {
-    title: 'Live Web Research',
+    title: 'Live web research',
     description: 'SerpAPI, Tavily AI, and Metaphor search integrated into the drafting pipeline.',
     tier: 'Starter+',
     feature: 'webResearch',
   },
   {
-    title: 'Fact-Checking',
+    title: 'Fact-checking',
     description: 'Claims extracted and cross-referenced against sources with confidence scores.',
     tier: 'Pro',
     feature: 'webResearch',
   },
   {
-    title: 'Export & Publish',
+    title: 'Export and publish',
     description: 'JSON, CSV, Markdown, and ZIP exports for any publishing workflow.',
     tier: 'Starter+',
   },

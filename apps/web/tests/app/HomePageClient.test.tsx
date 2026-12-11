@@ -100,8 +100,8 @@ describe('HomePageClient hero CTA', () => {
     expect(
       screen.getAllByRole('link', { name: /start generating/i })[0]
     ).toHaveAttribute('href', '/generate')
-    // "View Plans" is unique to the signed-out hero (the pricing section keeps
-    // its own "Start Free" tier button, so that label is not a hero signal).
+    // "View plans" is unique to the signed-out hero (the pricing section keeps
+    // its own "Start free" tier button, so that label is not a hero signal).
     expect(screen.queryByRole('link', { name: /view plans/i })).toBeNull()
   })
 })
@@ -135,16 +135,16 @@ describe('HomePageClient capability claims', () => {
     vi.stubEnv('NEXT_PUBLIC_FEATURE_IMAGE_GENERATION', '')
     renderHome()
     expect(screen.queryByText(/SerpAPI/)).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Live Web Research' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Fact-Checking' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'AI Image Generation' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Live web research' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Fact-checking' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Image generation' })).toBeNull()
   })
 
   it('advertises research and fact-checking once web research is on', () => {
     vi.stubEnv('NEXT_PUBLIC_FEATURE_WEB_RESEARCH', 'true')
     renderHome()
-    expect(screen.getByRole('heading', { name: 'Live Web Research' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Fact-Checking' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Live web research' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Fact-checking' })).toBeInTheDocument()
   })
 
   it('does not sell Pro extras that /pricing does not list', () => {

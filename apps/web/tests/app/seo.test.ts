@@ -30,7 +30,7 @@ const asList = (value: string | string[] | undefined): string[] =>
 
 describe('robots.txt', () => {
   const result = robots()
-  const rules = asList(result.rules as never) as unknown as Rule[]
+  const rules: Rule[] = Array.isArray(result.rules) ? result.rules : [result.rules]
 
   it('lets every search and AI answer bot read the public site', () => {
     const named = rules.flatMap((rule) => asList(rule.userAgent))
