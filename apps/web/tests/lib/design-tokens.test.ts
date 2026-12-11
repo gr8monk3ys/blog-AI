@@ -11,7 +11,8 @@ import { describe, expect, it } from 'vitest'
 const CSS = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8')
 
 function block(selector: string): Record<string, string> {
-  const m = CSS.match(new RegExp(`\\n\\s*${selector.replace('.', '\\.')}\\s*\\{([^}]+)\\}`))
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const m = CSS.match(new RegExp(`\\n\\s*${escaped}\\s*\\{([^}]+)\\}`))
   if (!m) throw new Error(`no ${selector} block`)
   const out: Record<string, string> = {}
   for (const line of m[1]!.split('\n')) {
@@ -91,6 +92,64 @@ for (const [theme, selector] of [
     }
   })
 }
+
+// The proofing desk (DESIGN.md → Proposal) recolours the home page through
+// `:root:has(.proof-desk)`. Unset tokens fall through the cascade, and the
+// day block outranks `.dark`, so night resolves root < dark < day < night.
+const PROOF_PAIRS: Array<[string, string, number]> = [
+  ...PAIRS,
+  ['--mark', '--background', 4.5],
+  ['--mark', '--card', 4.5],
+  ['--mark', '--muted', 4.5],
+]
+
+/** A token's colour, without its alpha; fails the test when the token is missing. */
+function colour(t: Record<string, string>, name: string): string {
+  const value = t[name]
+  if (value === undefined) throw new Error(`${name} is not defined`)
+  return value.split('/')[0]?.trim() ?? value
+}
+
+const proofDay = { ...block(':root'), ...block(':root:has(.proof-desk)') }
+const proofNight = {
+  ...block(':root'),
+  ...block('.dark'),
+  ...block(':root:has(.proof-desk)'),
+  ...block(':root.dark:has(.proof-desk)'),
+}
+
+for (const [theme, t] of [
+  ['proofing desk, day', proofDay],
+  ['proofing desk, night', proofNight],
+] as const) {
+  describe(`${theme} tokens`, () => {
+    for (const [fg, bg, floor] of PROOF_PAIRS) {
+      it(`${fg} on ${bg} ≥ ${floor}:1`, () => {
+        expect(contrast(colour(t, fg), colour(t, bg))).toBeGreaterThanOrEqual(floor)
+      })
+    }
+  })
+}
+
+describe('the proofing desk', () => {
+  it('restates every day token at night, since the day block outranks .dark', () => {
+    const day = Object.keys(block(':root:has(.proof-desk)')).sort()
+    const night = Object.keys(block(':root.dark:has(.proof-desk)')).sort()
+    expect(night).toEqual(day)
+  })
+
+  it('writes in proofreader red, at the hexes DESIGN.md records', () => {
+    expect(hex(colour(proofDay, '--mark'))).toBe('#b41823')
+    expect(hex(colour(proofNight, '--mark'))).toBe('#f67981')
+    expect(hex(colour(proofDay, '--background'))).toBe('#f5f7fa')
+    expect(hex(colour(proofDay, '--card'))).toBe('#ffffff')
+  })
+
+  it('leaves the notebook pen as the mark everywhere else', () => {
+    expect(block(':root')['--mark']).toBe(block(':root')['--primary'])
+    expect(block('.dark')['--mark']).toBe(block('.dark')['--primary'])
+  })
+})
 
 describe('the ink', () => {
   const light = block(':root')

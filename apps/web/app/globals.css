@@ -72,6 +72,10 @@
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
+  /* The correction pencil: the proofing desk's one accent (red on the home
+   * page), and the ink everywhere else, so `text-mark` is always on-system. */
+  --color-mark: hsl(var(--mark));
+
   /* Soft-cornered interface: fields 8px, small controls 10px, controls 14px,
    * Card and dialogs 18px. The scale is clamped at 18px, so `rounded-3xl` /
    * `-4xl` from the amber era resolve to the card radius. Draft sheets are
@@ -95,6 +99,10 @@
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-display), ui-serif, Georgia, serif;
+  /* The proofing desk: Schibsted Grotesk sets the home page and the wordmark,
+   * Newsreader italic writes the margin notes (lib/fonts.ts). */
+  --font-proof: var(--font-proof), ui-sans-serif, system-ui, sans-serif;
+  --font-margin: var(--font-margin), ui-serif, Georgia, serif;
 
   --default-transition-duration: var(--duration-default);
   --transition-duration-fast: var(--duration-fast);
@@ -348,6 +356,7 @@
     --border: 30 18% 86%;
     --input: 30 18% 86%;
     --ring: 224 48% 32%;
+    --mark: 224 48% 32%;
     --radius: 0.875rem;
 
     /* Scrim: ink in both themes, never --foreground (which inverts). */
@@ -399,6 +408,7 @@
     --border: 220 10% 18%;
     --input: 220 10% 18%;
     --ring: 224 55% 76%;
+    --mark: 224 55% 76%;
 
     --scrim-alpha: 0.55;
 
@@ -411,6 +421,75 @@
     --info: 217 91% 65%;
     --info-foreground: 0 0% 0%;
     --info-muted: 217 91% 65% / 0.15;
+  }
+}
+
+/* ============================================================
+ * THE PROOFING DESK — the home page's identity (DESIGN.md → Proposal)
+ *
+ * Applied to the whole document only while a `.proof-desk` element is on the
+ * page, so the signed-in app keeps the notebook. Cool off-white desk, white
+ * proof sheets, black ink, and one correction pencil (`--mark`, proofreader
+ * red). `:root:has()` outranks `.dark`, so the night block restates every
+ * token the day block sets. tests/lib/design-tokens.test.ts measures both.
+ * ============================================================ */
+@layer base {
+  :root:has(.proof-desk) {
+    --background: 216 33% 97%;
+    --foreground: 225 12% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 225 12% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 225 12% 8%;
+    --primary: 225 12% 8%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 218 10% 30%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 216 24% 93%;
+    --muted-foreground: 218 10% 34%;
+    --accent: 216 24% 93%;
+    --accent-foreground: 225 12% 8%;
+    --border: 216 16% 84%;
+    --input: 216 16% 84%;
+    --ring: 356 76% 40%;
+    --mark: 356 76% 40%;
+  }
+
+  :root.dark:has(.proof-desk) {
+    --background: 222 12% 8%;
+    --foreground: 216 20% 95%;
+    --card: 222 11% 11%;
+    --card-foreground: 216 20% 95%;
+    --popover: 222 11% 11%;
+    --popover-foreground: 216 20% 95%;
+    --primary: 216 20% 95%;
+    --primary-foreground: 222 12% 8%;
+    --secondary: 220 8% 30%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 222 9% 15%;
+    --muted-foreground: 218 10% 70%;
+    --accent: 222 9% 15%;
+    --accent-foreground: 216 20% 95%;
+    --border: 222 8% 22%;
+    --input: 222 8% 22%;
+    --ring: 356 88% 72%;
+    --mark: 356 88% 72%;
+  }
+
+  /* Flat white, no grain: a proof is read under a lamp, not on paper stock. */
+  body:has(.proof-desk)::after {
+    display: none;
+  }
+
+  .proof-desk {
+    font-family: var(--font-proof);
+  }
+
+  .proof-desk :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-proof);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
   }
 }
 
@@ -777,6 +856,65 @@ html[data-theme-pref='system'] .theme-pref-icon[data-pref='system'] {
 /* Type scale: fluid, weights stepping 720 → 700 → 650 → 620 → 560, tracking
  * loosening as size falls. Each carries the display face itself, so an
  * unused step costs the stylesheet nothing. */
+/* Proof marks on the home page's example draft (DESIGN.md → Proposal). A cut
+ * keeps its words legible under a 2px pencil stroke; an insertion is written
+ * in the margin face behind a caret, the proofreader's sign for "add here". */
+@utility proof-del {
+  color: hsl(var(--muted-foreground));
+  text-decoration-line: line-through;
+  text-decoration-color: hsl(var(--mark));
+  text-decoration-thickness: 2px;
+}
+
+@utility proof-ins {
+  font-family: var(--font-margin);
+  font-style: italic;
+  color: hsl(var(--mark));
+  text-decoration: none;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-inline: 0.1em 0.25em;
+    border-top: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
+    transform: translateY(0.1em) rotate(45deg);
+  }
+}
+
+/* The wordmark: "Blog AI" typeset in Schibsted Grotesk, with a caret in the
+ * correction pencil under the space, so "AI" reads as an editor's insertion.
+ * The space is a real character, so the accessible name stays "Blog AI". */
+@utility wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-proof);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: hsl(var(--foreground));
+
+  & > [data-caret] {
+    position: relative;
+    display: inline-block;
+    width: 0.36em;
+  }
+
+  & > [data-caret]::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.2em;
+    width: 0.3em;
+    height: 0.3em;
+    border-top: 2px solid hsl(var(--mark));
+    border-left: 2px solid hsl(var(--mark));
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
 @utility text-display {
   font-family: var(--font-display);
   font-optical-sizing: auto;

@@ -1,9 +1,4 @@
 {
-  "app/HomePageClient.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "app/analytics/AnalyticsPageClient.tsx": {
     "max-lines-per-function": {
       "count": 1

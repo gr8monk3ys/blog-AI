@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Bars3Icon, XMarkIcon, SunIcon, MoonIcon, ComputerDesktopIcon } from '@heroicons/react/24/outline'
 import { useTheme } from '../hooks/useTheme'
 import { SignedIn, SignedOut, UserButton } from '../lib/clerk-ui'
-import { Logo } from './brand/Logo'
+import { Wordmark } from './brand/Wordmark'
 
 interface NavLink {
   href: string
@@ -46,9 +46,11 @@ const THEME_CYCLE = ['light', 'dark', 'system'] as const
  * paper with a 12px blur, a 40% hairline beneath and the one structural
  * shadow — all four in the `header-sheet` utility in globals.css, so the one
  * glass surface and one of the two sanctioned shadows live in one place. The
- * paragraph mark at the left; nav links in the body sans with the ink
- * underline; the theme toggle and the sign-in control in a round hairline
- * pill at the right, the sign-in button being the header's `cta-primary`.
+ * typeset wordmark at the left (DESIGN.md → Proposal: The Proofing Desk); nav
+ * links in the body sans with the ink underline, taking the correction pencil
+ * on hover; the theme toggle and the sign-in control at the right, square
+ * rather than pill-shaped, the sign-in button being the header's
+ * `cta-primary`.
  */
 export default function SiteHeader(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -67,7 +69,7 @@ export default function SiteHeader(): React.ReactElement {
     <Link
       key={link.href}
       href={link.href}
-      className="ink-underline py-1 text-sm text-foreground transition-colors hover:text-primary"
+      className="ink-underline py-1 text-sm text-foreground transition-colors hover:text-mark"
     >
       {link.label}
     </Link>
@@ -77,7 +79,7 @@ export default function SiteHeader(): React.ReactElement {
     <li key={link.href}>
       <Link
         href={link.href}
-        className="flex min-h-11 items-center text-foreground transition-colors hover:text-primary"
+        className="flex min-h-11 items-center text-foreground transition-colors hover:text-mark"
         onClick={() => setMobileMenuOpen(false)}
       >
         {link.label}
@@ -86,7 +88,7 @@ export default function SiteHeader(): React.ReactElement {
   )
 
   const signInLink = (href: string): React.ReactElement => (
-    <Link href={href} className="cta-primary h-9 rounded-full px-4 text-sm">
+    <Link href={href} className="cta-primary h-9 rounded-xs px-4 text-sm font-semibold">
       Sign In
     </Link>
   )
@@ -95,8 +97,8 @@ export default function SiteHeader(): React.ReactElement {
     <header className="header-sheet sticky top-0 z-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-18 items-center justify-between gap-6">
-          <Link href="/" className="flex shrink-0 items-center">
-            <Logo size={18} />
+          <Link href="/" className="flex shrink-0 items-center py-2">
+            <Wordmark className="text-[1.4rem]" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
@@ -110,12 +112,12 @@ export default function SiteHeader(): React.ReactElement {
             )}
           </nav>
 
-          {/* The round hairline pill: theme, then the account control. */}
-          <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1">
+          {/* Theme, then the account control. */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={cycleTheme}
-              className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
+              className="inline-flex size-9 items-center justify-center rounded-xs text-muted-foreground transition-colors hover:bg-muted hover:text-mark"
               aria-label={themeLabel}
               title={themeLabel}
             >
@@ -144,7 +146,7 @@ export default function SiteHeader(): React.ReactElement {
             )}
             <button
               type="button"
-              className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted hover:text-primary md:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-xs text-foreground transition-colors hover:bg-muted hover:text-mark md:hidden"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
