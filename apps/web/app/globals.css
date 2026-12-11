@@ -891,18 +891,19 @@ html[data-theme-pref='system'] .theme-pref-icon[data-pref='system'] {
   display: inline-flex;
   align-items: baseline;
   font-family: var(--font-proof);
+  font-size: 1.375rem;
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1;
   color: hsl(var(--foreground));
 
-  & > [data-caret] {
+  & [data-caret] {
     position: relative;
     display: inline-block;
     width: 0.36em;
   }
 
-  & > [data-caret]::after {
+  & [data-caret]::after {
     content: '';
     position: absolute;
     left: 50%;
