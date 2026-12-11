@@ -100,9 +100,9 @@
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-display), ui-serif, Georgia, serif;
   /* The proofing desk: Schibsted Grotesk sets the home page and the wordmark,
-   * Newsreader italic writes the margin notes (lib/fonts.ts). */
+   * Georgia italic writes the margin notes (lib/fonts.ts). */
   --font-proof: var(--font-proof), ui-sans-serif, system-ui, sans-serif;
-  --font-margin: var(--font-margin), ui-serif, Georgia, serif;
+  --font-margin: Georgia, ui-serif, serif;
 
   --default-transition-duration: var(--duration-default);
   --transition-duration-fast: var(--duration-fast);
@@ -867,7 +867,7 @@ html[data-theme-pref='system'] .theme-pref-icon[data-pref='system'] {
 }
 
 @utility proof-ins {
-  font-family: var(--font-margin);
+  font-family: Georgia, ui-serif, serif;
   font-style: italic;
   color: hsl(var(--mark));
   text-decoration: none;

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import DeferredAnalytics from '../components/DeferredAnalytics'
-import { fontBody, fontDisplay, fontMargin, fontMono, fontProof } from '../lib/fonts'
+import { fontBody, fontDisplay, fontMono, fontProof } from '../lib/fonts'
 import { Providers } from './providers'
 import { ClerkProvider } from '../lib/clerk-ui'
 import getBaseUrl from '../lib/site-url'
@@ -85,7 +85,7 @@ export default async function RootLayout({
           margin faces belong to the home page's proofing desk and the
           wordmark. */}
       <body
-        className={`${fontBody.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontProof.variable} ${fontMargin.variable}`}
+        className={`${fontBody.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontProof.variable}`}
       >
         <a
           href="#main-content"
