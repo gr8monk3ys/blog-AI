@@ -62,6 +62,8 @@ export default function Home(): React.ReactElement {
       <main id="main-content" tabIndex={-1} className="min-h-screen">
         <Hero primary={primaryCta} secondary={secondaryCta} />
         <Rule />
+        <Demo />
+        <Rule />
         <HowItWorks />
         <Rule />
         <ToolTypes />
@@ -127,6 +129,28 @@ function Hero({ primary, secondary }: { primary: Cta; secondary: Cta }): React.R
           </div>
         ))}
       </dl>
+    </section>
+  )
+}
+
+/** The narrated product demo; the captions are burned into the video. */
+function Demo(): React.ReactElement {
+  return (
+    <section className={section} aria-labelledby="demo-heading">
+      <h2 id="demo-heading" className={sectionTitle}>
+        See it in 66 seconds
+      </h2>
+      <p className={lead}>
+        A walk through saving your brand voice, picking a workflow and queuing a batch of drafts.
+      </p>
+      <video
+        className="mt-10 aspect-video w-full max-w-4xl border border-border bg-card"
+        src="/videos/blog-ai-demo.mp4"
+        controls
+        playsInline
+        preload="metadata"
+        aria-label="Blog AI demo video"
+      />
     </section>
   )
 }

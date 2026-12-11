@@ -214,3 +214,16 @@ describe('proxy auth with Clerk configured', () => {
     expect(forwardedNonce(res)).toBe(nonce)
   })
 })
+
+describe('proxy matcher', () => {
+  it('lets the homepage demo video skip auth and CSP, like other static files', async () => {
+    await loadProxy(noClerk)
+    const { config } = await import('../proxy')
+    const runsOn = (path: string) =>
+      config.matcher.some((m) => new RegExp(`^${m}$`).test(path))
+
+    expect(runsOn('/videos/blog-ai-demo.mp4')).toBe(false)
+    expect(runsOn('/')).toBe(true)
+    expect(runsOn('/generate')).toBe(true)
+  })
+})
