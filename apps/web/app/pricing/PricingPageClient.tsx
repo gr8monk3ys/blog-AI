@@ -12,6 +12,7 @@ import { isClerkConfigured, useAuth, useClerkUnavailable } from '../../lib/clerk
 import { UsageTier } from '../../types/usage'
 import { API_ENDPOINTS, getDefaultHeaders } from '../../lib/api'
 import { RESEARCH_MODE_FEATURE, normalizePricingTiers, type PublicPricingTier } from './tiers'
+import { PRICING_FAQ } from './faq'
 import { formatNumber } from '@/lib/format'
 
 type BillingCycle = 'monthly' | 'yearly'
@@ -55,32 +56,6 @@ const COMPARISON_ROWS: Array<{ name: string } & Record<Exclude<UsageTier, 'busin
   { name: 'Priority support', free: false, starter: true, pro: true },
 ]
 
-const FAQ = [
-  {
-    q: 'Can I upgrade or downgrade anytime?',
-    a: 'Yes, you can change your plan at any time. When upgrading, you will get immediate access to the new features. When downgrading, the change will take effect at the end of your current billing period.',
-  },
-  {
-    q: 'How should I choose between Starter and Pro?',
-    a: 'Choose Starter if one person is running the content workflow and mostly needs more volume and exports. Choose Pro if you need brand voice controls, bulk generation, and enough capacity for a recurring team workflow.',
-  },
-  {
-    q: 'What happens when I reach my limit?',
-    a: 'When you hit your daily or monthly limit, new generations stop until the limit resets or you upgrade. That makes plan limits a real workflow boundary, not just a billing detail.',
-  },
-  {
-    q: 'Do unused generations roll over?',
-    a: 'No. Limits reset on the normal schedule for your plan, so the right way to buy is based on your steady publishing volume, not occasional spikes.',
-  },
-  {
-    q: 'Why is Business not listed here?',
-    a: 'Business stays off the public pricing page until the team and admin surface is strong enough to support it. The current public plans are the ones we are ready to sell confidently.',
-  },
-  {
-    q: 'What payment methods do you accept?',
-    a: 'We accept major credit cards through Stripe checkout.',
-  },
-]
 
 interface PricingPageClientProps {
   /**
@@ -524,7 +499,7 @@ export default function PricingPage({ initialTiers }: PricingPageClientProps) {
           <p className="label-mono">FAQ</p>
           <h2 className="text-section-title mt-3">Frequently Asked Questions</h2>
           <dl className="mt-8 divide-y divide-border border-y border-border">
-            {FAQ.map((faq) => (
+            {PRICING_FAQ.map((faq) => (
               <div key={faq.q} className="py-6">
                 <dt>
                   <h3 className="text-subsection">{faq.q}</h3>

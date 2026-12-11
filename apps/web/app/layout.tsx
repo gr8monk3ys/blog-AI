@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   // a domain this project does not own.
   metadataBase: new URL(getBaseUrl()),
   title: {
-    default: 'Blog AI — Brand-Consistent AI Content',
+    default: 'Blog AI — Brand-Consistent AI Content for Marketing Teams',
     template: '%s | Blog AI',
   },
   description:
@@ -29,16 +29,21 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-touch-icon.png',
   },
+  // Canonical URLs (and so no og:url) are set per page: one here would be
+  // inherited by every page and point them all at the home page.
   openGraph: {
     type: 'website',
     siteName: 'Blog AI',
     locale: 'en_US',
-    title: 'Blog AI — Brand-Consistent AI Content',
+    title: 'Blog AI — Brand-Consistent AI Content for Marketing Teams',
     description:
       'Train your brand voice, run repeatable SEO content workflows, and generate publish-ready drafts faster.',
   },
   twitter: {
     card: 'summary_large_image',
+    title: 'Blog AI — Brand-Consistent AI Content for Marketing Teams',
+    description:
+      'Train your brand voice, run repeatable SEO content workflows, and generate publish-ready drafts faster.',
   },
 }
 

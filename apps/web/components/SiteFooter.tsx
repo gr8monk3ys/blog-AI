@@ -71,7 +71,12 @@ export default function SiteFooter(): React.ReactElement {
         <hr className="gallery-rule" />
         <div className="flex flex-col gap-2 py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>&copy; {new Date().getFullYear()} Blog AI. All rights reserved.</p>
-          <p>Drafts with Claude by default, or OpenAI if you prefer.</p>
+          <p>
+            Drafts with Claude by default, or OpenAI if you prefer. Built by{' '}
+            <a href="https://lscaturchio.xyz" className="ink-underline hover:text-primary">
+              Lorenzo Scaturchio
+            </a>
+          </p>
         </div>
       </div>
     </footer>

@@ -14,6 +14,7 @@ export const metadata = {
   title: 'Tool Directory',
   description:
     'Browse the complete directory of AI writing tools and templates to build scalable content.',
+  alternates: { canonical: '/tool-directory' },
 }
 
 const CATEGORY_ORDER: ToolCategory[] = [

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import HomePageClient from './HomePageClient'
+import JsonLd from '../components/JsonLd'
+import { homeJsonLd } from '../lib/structured-data'
 
 export const metadata: Metadata = {
   title: {
@@ -7,6 +9,7 @@ export const metadata: Metadata = {
   },
   description:
     'Blog AI learns your brand’s voice from writing you’ve already published, drafts SEO posts in it, and scores every draft against it.',
+  alternates: { canonical: '/' },
 }
 
 // The home page is the proofing desk (DESIGN.md → Proposal), so the browser
@@ -19,5 +22,10 @@ export const viewport: Viewport = {
 }
 
 export default function HomePage() {
-  return <HomePageClient />
+  return (
+    <>
+      <JsonLd data={homeJsonLd()} />
+      <HomePageClient />
+    </>
+  )
 }
