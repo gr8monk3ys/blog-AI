@@ -19,7 +19,7 @@
     "type-check": "bun run --cwd apps/web type-check",
     "depcruise": "depcruise apps/web/app apps/web/components apps/web/lib apps/web/hooks --ignore-known",
     "design:check": "node scripts/check-design-system.mjs",
-    "ratchet": "python3 scripts/agent_ratchet.py",
+    "ratchet": "python3 scripts/agent_ratchet.py && node scripts/eslint-baseline.mjs --root apps/web",
     "brand:generate": "node scripts/generate-brand.mjs",
     "db:migrate": "bun scripts/migrate_db.mjs",
     "analyze": "bun run --cwd apps/web analyze",
