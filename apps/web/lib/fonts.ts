@@ -66,9 +66,9 @@ export const fontMono = localFont({
 // The proofing desk (DESIGN.md → Proposal: The Proofing Desk). Schibsted
 // Grotesk, a newsroom grotesk drawn for Schibsted's papers, sets the home
 // page and the wordmark; it is preloaded because the home h1 is the LCP
-// element in this face. Newsreader italic is the editor's pencil: margin
-// notes and insertions on the example proof, nothing else, so it is not
-// preloaded.
+// element in this face. The editor's pencil (margin notes, insertions) is the
+// system's Georgia italic (globals.css --font-margin): a fourth webfont cost
+// the home document's byte budget more than it gave four short notes.
 export const fontProof = localFont({
   src: '../../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2',
   weight: '400 900',
@@ -77,15 +77,4 @@ export const fontProof = localFont({
   preload: true,
   variable: '--font-proof',
   fallback: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Arial', 'sans-serif'],
-})
-
-export const fontMargin = localFont({
-  src: '../../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2',
-  weight: '200 800',
-  style: 'italic',
-  display: 'swap',
-  preload: false,
-  variable: '--font-margin',
-  fallback: ['ui-serif', 'Georgia', 'serif'],
-  adjustFontFallback: 'Times New Roman',
 })

@@ -156,7 +156,17 @@ const PROFILES = [
 // the development machine, 66,701 after), so the cap sits ~5% above the
 // runner's number again. The app-pages PR retires the rest of the palette
 // block; lower it again there.
-const HOME_DOCUMENT_BYTE_CAP = 68_000;
+//
+// Raised to 72,000 on 2026-12-11 for two deliberate features on the home page.
+// The CI runner measured 63,910 before them, 65,107 after the SEO JSON-LD
+// (#298) and 70,297 after the proofing-desk identity (#299): a second token
+// set scoped to the home page (day and night), the Schibsted Grotesk face and
+// the wordmark and proof-mark utilities. #301 then cut what was cheap (one-off
+// arbitrary values folded into shared utilities, the JSON-LD sent once, the
+// Newsreader webfont swapped for Georgia italic) and brought it to 69,163, so
+// the cap sits ~4% above that. Lower it when the app-pages PR retires the
+// palette block.
+const HOME_DOCUMENT_BYTE_CAP = 72_000;
 
 const MAX_ATTEMPTS = 4;
 const artifactDir = join(process.cwd(), "artifacts", "lighthouse");

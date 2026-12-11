@@ -7,6 +7,8 @@ import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../lib/clerk-ui'
 import { withoutUnavailableFeatures } from './pricing/tiers'
 import ProofExhibit from './_home/ProofExhibit'
+import JsonLd from '../components/JsonLd'
+import { homeJsonLd } from '../lib/structured-data'
 import {
   advertised,
   BENEFITS,
@@ -29,7 +31,7 @@ const textLink =
   'font-medium underline decoration-border decoration-2 underline-offset-4 transition-colors hover:text-mark hover:decoration-mark'
 const section = 'mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-24'
 const sectionTitle = 'text-[clamp(1.75rem,3.4vw,2.6rem)] text-balance'
-const lead = 'mt-4 max-w-[60ch] text-lg leading-relaxed text-muted-foreground text-pretty'
+const lead = 'mt-4 max-w-prose text-lg leading-relaxed text-muted-foreground text-pretty'
 
 interface Cta {
   href: string
@@ -58,6 +60,10 @@ export default function Home(): React.ReactElement {
 
   return (
     <div className="proof-desk">
+      {/* Rendered here, not in the server page: a server component's output is
+       * sent twice (HTML and the RSC payload), a client component's once, and
+       * the home document has a byte budget (scripts/check-lighthouse-score.mjs). */}
+      <JsonLd data={homeJsonLd()} />
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="min-h-screen">
         <Hero primary={primaryCta} secondary={secondaryCta} />
@@ -96,11 +102,11 @@ function Hero({ primary, secondary }: { primary: Cta; secondary: Cta }): React.R
     <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 md:pb-20 lg:px-8 lg:pt-16">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         {/* The h1 is the LCP element and paints in the server HTML. */}
-        <h1 className="text-[clamp(2.6rem,6.4vw,5.4rem)] font-extrabold leading-[0.97] tracking-[-0.04em]">
+        <h1 className="text-[clamp(2.6rem,6.4vw,5.4rem)] font-extrabold leading-none tracking-[-0.04em]">
           Drafts your editor doesn&rsquo;t have to rewrite.
         </h1>
         <div className="lg:pb-2">
-          <p className="max-w-[36rem] text-lg leading-relaxed text-muted-foreground text-pretty">
+          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">
             Blog AI learns your brand&rsquo;s voice from writing you&rsquo;ve already published,
             drafts SEO posts in it, and scores every draft against it. Review becomes a
             read-through, not a rewrite.
@@ -174,7 +180,7 @@ function HowItWorks(): React.ReactElement {
               </span>
               <div className="min-w-0">
                 <h3 className="text-xl">{step.title}</h3>
-                <p className="mt-2 max-w-[60ch] leading-relaxed text-muted-foreground">
+                <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">
                   {step.description}
                 </p>
               </div>
@@ -225,7 +231,7 @@ function Capabilities(): React.ReactElement {
             <span className="pt-1 text-sm font-semibold text-muted-foreground">{cap.tier}</span>
             <div className="min-w-0">
               <h3 className="text-xl">{cap.title}</h3>
-              <p className="mt-1.5 max-w-[60ch] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 max-w-prose leading-relaxed text-muted-foreground">
                 {cap.description}
               </p>
             </div>
@@ -296,11 +302,11 @@ function ClosingCta({ primary }: { primary: Cta }): React.ReactElement {
   return (
     <section className="border-t-2 border-foreground">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:px-8 lg:py-24">
-        <h2 className="text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+        <h2 className="text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-none tracking-[-0.04em]">
           Give your editor a lighter week.
         </h2>
         <div>
-          <p className="max-w-[36rem] text-lg leading-relaxed text-muted-foreground text-pretty">
+          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">
             Use Blog AI when prompt-by-prompt writing stops scaling and every draft needs the same
             voice, structure and keywords.
           </p>

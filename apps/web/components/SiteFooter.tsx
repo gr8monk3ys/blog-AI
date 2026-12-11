@@ -36,7 +36,7 @@ export default function SiteFooter(): React.ReactElement {
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_2fr] md:gap-16 md:py-16 lg:px-8">
         <div className="max-w-sm">
           <Link href="/" className="inline-flex items-center py-1">
-            <Wordmark className="text-[1.3rem]" />
+            <Wordmark />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Brand-voice drafting for small marketing teams: SEO posts written the way you
