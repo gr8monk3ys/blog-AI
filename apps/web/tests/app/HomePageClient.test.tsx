@@ -154,3 +154,23 @@ describe('HomePageClient capability claims', () => {
     expect(screen.queryByText(/webhooks/i)).toBeNull()
   })
 })
+
+describe('HomePageClient demo video', () => {
+  it('shows the narrated demo right under the hero', () => {
+    renderHome()
+
+    const heading = screen.getByRole('heading', { name: 'See it in 66 seconds' })
+    const video = screen.getByLabelText('Blog AI demo video')
+    expect(video.tagName).toBe('VIDEO')
+    expect(video).toHaveAttribute('src', '/videos/blog-ai-demo.mp4')
+    expect(video).toHaveAttribute('controls')
+    expect(video).toHaveAttribute('preload', 'metadata')
+    // Under the hero: the demo heading comes before "How it works".
+    const howItWorks = screen.getByRole('heading', {
+      name: 'From your best writing to a draft you can publish',
+    })
+    expect(
+      heading.compareDocumentPosition(howItWorks) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+})
