@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>gr8monk3ys/merge-gate:renovate-fleet"],
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "TypeScript 7 (the Go-native compiler) ships no JS compiler API, so typescript-eslint and eslint-config-next cannot load against it. Revisit when typescript-eslint supports it.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ]
+}

@@ -2,8 +2,8 @@
  * .github/dependabot.yml: Dependabot supports version updates for the `bun`
  * ecosystem but not security updates (GitHub's "supported ecosystems" table).
  * A `security-updates` group under `bun` is never applied, and it reads as if
- * security PRs were covered when they are not. Security fixes for the bun
- * workspace come from the dep-hygiene loop (`bun audit` + bump) instead.
+ * security PRs were covered when they are not. Fixes for the bun workspace
+ * come from Renovate's weekly PRs (renovate.json) instead.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -15,6 +15,7 @@ import { load } from 'js-yaml'
 type Update = {
   'package-ecosystem': string
   directory: string
+  'open-pull-requests-limit'?: number
   groups?: Record<string, { 'applies-to'?: string }>
 }
 
@@ -31,6 +32,12 @@ describe('dependabot.yml', () => {
 
   it('has no npm entry, whose PRs leave bun.lock stale and fail the frozen install', () => {
     expect(config.updates.some((u) => u['package-ecosystem'] === 'npm')).toBe(false)
+  })
+
+  it('opens no version-update PRs, which are Renovate\'s since the 2026-12-10 pilot', () => {
+    expect(config.updates.map((u) => u['open-pull-requests-limit'])).toEqual(
+      config.updates.map(() => 0)
+    )
   })
 
   it('puts no security-updates group under bun, which Dependabot does not support', () => {
