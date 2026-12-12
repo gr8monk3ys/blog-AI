@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.0](https://github.com/gr8monk3ys/blog-ai/compare/v1.1.2...v1.2.0) (2026-12-12)
+
+
+### Features
+
+* **seo:** canonicals, AI-crawler robots, JSON-LD and llms.txt ([#298](https://github.com/gr8monk3ys/blog-ai/issues/298)) ([5efab4a](https://github.com/gr8monk3ys/blog-ai/commit/5efab4a1042aa25040e36d0d8df5b5714818970d))
+* **web:** propose the proofing desk identity for the landing page ([#299](https://github.com/gr8monk3ys/blog-ai/issues/299)) ([c1bf6d3](https://github.com/gr8monk3ys/blog-ai/commit/c1bf6d33540b70c5c9be2110fd37a7d9a725d632))
+* **web:** show the narrated demo video under the homepage hero ([#302](https://github.com/gr8monk3ys/blog-ai/issues/302)) ([6423d6c](https://github.com/gr8monk3ys/blog-ai/commit/6423d6c047cb6307b4dcc29004c613060d13384f))
+
+
+### Performance
+
+* **web:** bring the home document back under its byte budget ([#301](https://github.com/gr8monk3ys/blog-ai/issues/301)) ([3bcaa88](https://github.com/gr8monk3ys/blog-ai/commit/3bcaa88406c1b91c1f404243ff4c317edcdf27df))
+
 ## [1.1.2](https://github.com/gr8monk3ys/blog-ai/compare/v1.1.1...v1.1.2) (2026-12-10)
 
 
